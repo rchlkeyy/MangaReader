@@ -4,13 +4,7 @@ export async function getMangaWithStats() {
   const supabase = await createClient();
   const { data: manga, error } = await supabase.from("manga").select("*").single();
   if (error) throw new Error(error.message);
-
-  const { count: bookmarkCount } = await supabase
-    .from("bookmarks")
-    .select("*", { count: "exact", head: true })
-    .eq("manga_id", manga.id);
-
-  return { ...manga, bookmark_count: bookmarkCount ?? 0 };
+  return manga;
 }
 
 export async function getLatestChapters(limit = 6) {

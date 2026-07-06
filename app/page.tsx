@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getMangaWithStats, getLatestChapters } from "@/services/manga-service";
-import { getComments } from "@/actions/comments";
-import { Star, Eye, Bookmark, BookOpen, ArrowRight } from "lucide-react";
-import { RatingWidget } from "@/components/manga/rating-widget";
-import { BookmarkButton } from "@/components/manga/bookmark-button";
+import { getMangaLinks } from "@/actions/manga-links";
+import { getAllChapterComments } from "@/actions/comments";
+import { Eye, BookOpen, ArrowRight, ShieldCheck, UserCircle } from "lucide-react";
+import { RatingPopover } from "@/components/manga/rating-popover";
+import { MangaLinkButtons } from "@/components/manga/manga-link-buttons";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const manga = await getMangaWithStats();
   const chapters = await getLatestChapters(6);
-  const { comments } = await getComments({ mangaId: manga.id, page: 1 });
+  const links = await getMangaLinks(manga.id);
+  const { comments } = await getAllChapterComments(1);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -74,19 +76,11 @@ export default async function HomePage() {
             )}
             <p className="mt-4 max-w-2xl text-sm text-muted-foreground line-clamp-3">{manga.description}</p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-6 text-sm">
-              <span className="flex items-center gap-1.5">
-                <Star size={16} className="fill-yellow-400 text-yellow-400" /> {manga.average_rating.toFixed(1)} ({manga.total_ratings})
-              </span>
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <Eye size={16} /> {manga.total_views.toLocaleString("id-ID")} views
-              </span>
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <Bookmark size={16} /> {manga.bookmark_count} bookmark
-              </span>
+            <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+              <Eye size={16} /> {manga.total_views.toLocaleString("id-ID")} views
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               {chapters[0] && (
                 <Link
                   href={`/chapter/${chapters[0].chapter_number}`}
@@ -95,12 +89,14 @@ export default async function HomePage() {
                   <BookOpen size={16} /> Baca Chapter Terbaru
                 </Link>
               )}
-              <BookmarkButton mangaId={manga.id} />
+              <RatingPopover mangaId={manga.id} averageRating={manga.average_rating} totalRatings={manga.total_ratings} />
             </div>
 
-            <div className="mt-6">
-              <RatingWidget mangaId={manga.id} averageRating={manga.average_rating} totalRatings={manga.total_ratings} />
-            </div>
+            {links.length > 0 && (
+              <div className="mt-4">
+                <MangaLinkButtons links={links} />
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -136,18 +132,41 @@ export default async function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-bold">Komentar Pembaca</h2>
-          <Link href="/chapters" className="flex items-center gap-1 text-sm text-primary">
+          <Link href="/comments" className="flex items-center gap-1 text-sm text-primary">
             Semua Komentar <ArrowRight size={14} />
           </Link>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          {comments.slice(0, 4).map((c) => (
-            <div key={c.id} className="glass rounded-lg p-4">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-sm">{c.author?.display_name ?? c.author?.username}</span>
+          {comments.slice(0, 4).map((c: any) => (
+            <Link
+              key={c.id}
+              href={`/chapter/${c.chapter?.chapter_number}`}
+              className="glass rounded-lg p-4 transition hover:-translate-y-0.5"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  {c.author?.avatar_url ? (
+                    <div className="relative h-6 w-6 overflow-hidden rounded-full">
+                      <Image src={c.author.avatar_url} alt="" fill className="object-cover" />
+                    </div>
+                  ) : (
+                    <UserCircle size={22} className="text-muted-foreground" />
+                  )}
+                  <span className="flex items-center gap-1.5 text-sm font-medium">
+                    {c.author?.display_name ?? c.author?.username}
+                    {c.author?.role === "admin" && (
+                      <span className="flex items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                        <ShieldCheck size={10} /> Admin
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                  Ch. {c.chapter?.chapter_number}
+                </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{c.content}</p>
-            </div>
+            </Link>
           ))}
           {comments.length === 0 && (
             <p className="text-sm text-muted-foreground">Belum ada komentar. Jadilah yang pertama!</p>

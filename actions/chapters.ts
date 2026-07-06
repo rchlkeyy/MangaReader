@@ -105,14 +105,62 @@ export async function uploadChapterPages(chapterId: string, files: File[]) {
   return uploaded;
 }
 
+export async function replacePageImage(pageId: string, file: File) {
+  const { supabase } = await requireAdmin();
+  const admin = createAdminClient();
+
+  const { data: page, error: pageErr } = await supabase
+    .from("pages")
+    .select("*, chapter:chapters(manga_id, chapter_number)")
+    .eq("id", pageId)
+    .single();
+  if (pageErr || !page) throw new Error("Halaman tidak ditemukan");
+
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "webp";
+  if (!["webp", "png", "jpg", "jpeg"].includes(ext)) {
+    throw new Error(`Format tidak didukung: ${file.name}`);
+  }
+
+  const chapter = (page as any).chapter;
+  const path = `${chapter.manga_id}/${chapter.chapter_number}/${String(page.page_number).padStart(3, "0")}.${ext}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const { error: upErr } = await admin.storage.from("chapters").upload(path, buffer, {
+    contentType: file.type,
+    upsert: true,
+  });
+  if (upErr) throw new Error(upErr.message);
+
+  const { data: pub } = admin.storage.from("chapters").getPublicUrl(path);
+  const url = `${pub.publicUrl}?v=${Date.now()}`;
+
+  const { error } = await supabase.from("pages").update({ image_url: url }).eq("id", pageId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/chapters");
+  revalidatePath("/chapter/[number]", "page");
+  return url;
+}
+
+export async function deletePageImage(pageId: string) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("pages").delete().eq("id", pageId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/chapters");
+}
+
+export async function getChapterPages(chapterId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("pages")
+    .select("*")
+    .eq("chapter_id", chapterId)
+    .order("page_number", { ascending: true });
+  if (error) throw new Error(error.message);
+  return data;
+}
 export async function reorderPages(chapterId: string, orderedPageIds: string[]) {
   const { supabase } = await requireAdmin();
-
-  await Promise.all(
-    orderedPageIds.map((id, index) =>
-      supabase.from("pages").update({ page_number: index + 1 }).eq("id", id).eq("chapter_id", chapterId)
-    )
-  );
 
   revalidatePath("/admin/chapters");
 }

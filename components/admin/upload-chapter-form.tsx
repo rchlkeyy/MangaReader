@@ -10,9 +10,9 @@ import {
   ArrowUp,
   ArrowDown,
   RotateCcw,
-  Loader2,
   CheckCircle2,
 } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils/cn";
 
 interface StagedFile {
@@ -200,7 +200,7 @@ export function UploadChapterForm({ mangaId }: { mangaId: string }) {
             />
           </div>
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 size={14} className="animate-spin" />
+            <Spinner size={14} />
             {status === "creating" ? "Membuat chapter..." : `Mengupload halaman... ${Math.round(progress)}%`}
           </p>
         </div>

@@ -25,6 +25,7 @@ export interface Manga {
   description: string | null;
   cover_image_url: string | null;
   banner_image_url: string | null;
+  loading_icon_url: string | null;
   release_date: string | null;
   average_rating: number;
   total_ratings: number;
@@ -32,6 +33,16 @@ export interface Manga {
   total_views: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface MangaLink {
+  id: string;
+  manga_id: string;
+  label: string;
+  url: string;
+  icon: string;
+  sort_order: number;
+  created_at: string;
 }
 
 export interface Chapter {
@@ -87,7 +98,7 @@ export interface Comment {
 export interface Bookmark {
   id: string;
   user_id: string;
-  manga_id: string;
+  chapter_id: string;
   created_at: string;
 }
 

@@ -16,47 +16,73 @@ import {
   getComments,
 } from "@/actions/comments";
 import type { Comment } from "@/types/database";
-import { Heart, Reply, Pencil, Trash2, Flag, Smile, Send, UserCircle } from "lucide-react";
+import {
+  Heart,
+  Reply,
+  Pencil,
+  Trash2,
+  Flag,
+  Smile,
+  Send,
+  UserCircle,
+  ImagePlus,
+  ArrowUpDown,
+  ShieldCheck,
+} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
+
+type SortMode = "newest" | "oldest" | "popular";
+
+function insertGif(current: string, setter: (v: string) => void) {
+  const url = window.prompt("Tempel URL gambar/GIF (contoh: https://media.tenor.com/xxx.gif)");
+  if (url && url.trim()) {
+    setter(`${current}${current ? "\n" : ""}![gif](${url.trim()})`);
+  }
+}
+
+function AdminBadge() {
+  return (
+    <span className="flex items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+      <ShieldCheck size={10} /> Admin
+    </span>
+  );
+}
 
 export function CommentSection({ chapterId, mangaId }: { chapterId?: string; mangaId?: string }) {
   const supabase = createClient();
   const [comments, setComments] = useState<Comment[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<SortMode>("newest");
   const [newComment, setNewComment] = useState("");
   const [showEmoji, setShowEmoji] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const load = async (p = 1) => {
-    const res = await getComments({ chapterId, mangaId, page: p });
+  const load = async (p = 1, s: SortMode = sort) => {
+    const res = await getComments({ chapterId, mangaId, page: p, sort: s });
     setComments(res.comments as Comment[]);
     setTotal(res.total);
   };
 
   useEffect(() => {
-    load(page);
+    load(page, sort);
     supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id ?? null));
-  }, [chapterId, mangaId, page]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chapterId, mangaId, page, sort]);
 
-  // realtime updates
   useEffect(() => {
     const channel = supabase
       .channel(`comments-${chapterId ?? mangaId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "comments" },
-        () => load(page)
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => load(page, sort))
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterId, mangaId, page]);
+  }, [chapterId, mangaId, page, sort]);
 
   const submit = () => {
     if (!newComment.trim()) return;
@@ -64,26 +90,48 @@ export function CommentSection({ chapterId, mangaId }: { chapterId?: string; man
       await postComment({ content: newComment, chapterId, mangaId });
       setNewComment("");
       setShowEmoji(false);
-      load(page);
+      load(page, sort);
     });
   };
 
   return (
     <div>
-      <h3 className="mb-4 text-lg font-bold">Komentar ({total})</h3>
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-lg font-bold">Komentar ({total})</h3>
+        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <ArrowUpDown size={14} />
+          <select
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as SortMode);
+              setPage(1);
+            }}
+            className="rounded-md border border-border bg-background px-2 py-1 text-sm outline-none"
+          >
+            <option value="newest">Terbaru</option>
+            <option value="oldest">Terlama</option>
+            <option value="popular">Terpopuler</option>
+          </select>
+        </div>
+      </div>
 
       <div className="glass mb-6 rounded-lg p-3">
         <textarea
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
-          placeholder="Tulis komentar... (markdown & @mention didukung)"
+          placeholder="Tulis komentar... (markdown, @mention, & GIF didukung)"
           rows={3}
           className="w-full resize-none bg-transparent text-sm outline-none"
         />
         <div className="relative flex items-center justify-between">
-          <button onClick={() => setShowEmoji((v) => !v)} className="text-muted-foreground">
-            <Smile size={18} />
-          </button>
+          <div className="flex items-center gap-3">
+            <button onClick={() => setShowEmoji((v) => !v)} className="text-muted-foreground" title="Emoji">
+              <Smile size={18} />
+            </button>
+            <button onClick={() => insertGif(newComment, setNewComment)} className="text-muted-foreground" title="Sisipkan GIF/gambar">
+              <ImagePlus size={18} />
+            </button>
+          </div>
           {showEmoji && (
             <div className="absolute bottom-8 left-0 z-10">
               <EmojiPicker onEmojiClick={(e) => setNewComment((c) => c + e.emoji)} />
@@ -107,7 +155,7 @@ export function CommentSection({ chapterId, mangaId }: { chapterId?: string; man
             currentUserId={currentUserId}
             chapterId={chapterId}
             mangaId={mangaId}
-            onChanged={() => load(page)}
+            onChanged={() => load(page, sort)}
           />
         ))}
         {comments.length === 0 && (
@@ -152,11 +200,21 @@ function CommentItem({
 }) {
   const [replying, setReplying] = useState(false);
   const [replyText, setReplyText] = useState("");
+  const [showReplyEmoji, setShowReplyEmoji] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(comment.content);
   const [pending, startTransition] = useTransition();
 
   const isOwner = currentUserId === comment.user_id;
+  const isAdminAuthor = comment.author?.role === "admin";
+
+  const handleReport = () => {
+    if (!confirm("Laporkan komentar ini ke admin?")) return;
+    startTransition(async () => {
+      await reportComment(comment.id, "Konten tidak pantas");
+      alert("Laporan berhasil dikirim. Tim kami akan meninjau komentar ini.");
+    });
+  };
 
   return (
     <div className="glass rounded-lg p-4">
@@ -169,8 +227,9 @@ function CommentItem({
           ) : (
             <UserCircle size={28} className="text-muted-foreground" />
           )}
-          <span className="text-sm font-medium hover:underline">
+          <span className="flex items-center gap-1.5 text-sm font-medium hover:underline">
             {comment.author?.display_name ?? comment.author?.username}
+            {isAdminAuthor && <AdminBadge />}
           </span>
         </Link>
         <span className="text-xs text-muted-foreground">
@@ -236,6 +295,7 @@ function CommentItem({
             <button
               onClick={() =>
                 startTransition(async () => {
+                  if (!confirm("Hapus komentar ini?")) return;
                   await deleteComment(comment.id);
                   onChanged();
                 })
@@ -247,21 +307,14 @@ function CommentItem({
           </>
         )}
         {!isOwner && (
-          <button
-            onClick={() =>
-              startTransition(async () => {
-                await reportComment(comment.id, "Konten tidak pantas");
-              })
-            }
-            className="flex items-center gap-1"
-          >
+          <button onClick={handleReport} className="flex items-center gap-1">
             <Flag size={14} /> Lapor
           </button>
         )}
       </div>
 
       {replying && (
-        <div className="mt-3 pl-4">
+        <div className="relative mt-3 pl-4">
           <textarea
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
@@ -269,32 +322,43 @@ function CommentItem({
             rows={2}
             className="w-full resize-none rounded-md border border-border bg-background p-2 text-sm outline-none"
           />
-          <button
-            disabled={pending || !replyText.trim()}
-            onClick={() =>
-              startTransition(async () => {
-                await postComment({ content: replyText, chapterId, mangaId, parentId: comment.id });
-                setReplyText("");
-                setReplying(false);
-                onChanged();
-              })
-            }
-            className="mt-1 text-xs text-primary disabled:opacity-50"
-          >
-            Kirim Balasan
-          </button>
+          <div className="mt-1 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <button onClick={() => setShowReplyEmoji((v) => !v)} className="text-muted-foreground" title="Emoji">
+                <Smile size={16} />
+              </button>
+              <button onClick={() => insertGif(replyText, setReplyText)} className="text-muted-foreground" title="Sisipkan GIF/gambar">
+                <ImagePlus size={16} />
+              </button>
+            </div>
+            <button
+              disabled={pending || !replyText.trim()}
+              onClick={() =>
+                startTransition(async () => {
+                  await postComment({ content: replyText, chapterId, mangaId, parentId: comment.id });
+                  setReplyText("");
+                  setReplying(false);
+                  setShowReplyEmoji(false);
+                  onChanged();
+                })
+              }
+              className="text-xs text-primary disabled:opacity-50"
+            >
+              Kirim Balasan
+            </button>
+          </div>
+          {showReplyEmoji && (
+            <div className="absolute bottom-10 left-4 z-10">
+              <EmojiPicker onEmojiClick={(e) => setReplyText((c) => c + e.emoji)} />
+            </div>
+          )}
         </div>
       )}
 
       {comment.replies && comment.replies.length > 0 && (
         <div className="mt-3 space-y-3 border-l border-border pl-4">
           {comment.replies.map((r) => (
-            <ReplyItem
-              key={r.id}
-              reply={r}
-              currentUserId={currentUserId}
-              onChanged={onChanged}
-            />
+            <ReplyItem key={r.id} reply={r} currentUserId={currentUserId} onChanged={onChanged} />
           ))}
         </div>
       )}
@@ -316,6 +380,15 @@ function ReplyItem({
   const [pending, startTransition] = useTransition();
 
   const isOwner = currentUserId === reply.user_id;
+  const isAdminAuthor = reply.author?.role === "admin";
+
+  const handleReport = () => {
+    if (!confirm("Laporkan balasan ini ke admin?")) return;
+    startTransition(async () => {
+      await reportComment(reply.id, "Konten tidak pantas");
+      alert("Laporan berhasil dikirim. Tim kami akan meninjau komentar ini.");
+    });
+  };
 
   return (
     <div>
@@ -328,7 +401,10 @@ function ReplyItem({
           ) : (
             <UserCircle size={24} className="text-muted-foreground" />
           )}
-          <span className="text-sm font-medium hover:underline">{reply.author?.display_name ?? reply.author?.username}</span>
+          <span className="flex items-center gap-1.5 text-sm font-medium hover:underline">
+            {reply.author?.display_name ?? reply.author?.username}
+            {isAdminAuthor && <AdminBadge />}
+          </span>
         </Link>
         <span className="text-xs text-muted-foreground">
           {formatDistanceToNow(new Date(reply.created_at), { addSuffix: true, locale: idLocale })}
@@ -391,6 +467,7 @@ function ReplyItem({
               disabled={pending}
               onClick={() =>
                 startTransition(async () => {
+                  if (!confirm("Hapus balasan ini?")) return;
                   await deleteComment(reply.id);
                   onChanged();
                 })
@@ -401,14 +478,7 @@ function ReplyItem({
             </button>
           </>
         ) : (
-          <button
-            onClick={() =>
-              startTransition(async () => {
-                await reportComment(reply.id, "Konten tidak pantas");
-              })
-            }
-            className="flex items-center gap-1"
-          >
+          <button onClick={handleReport} className="flex items-center gap-1">
             <Flag size={13} /> Lapor
           </button>
         )}

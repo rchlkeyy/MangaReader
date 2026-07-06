@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { publishChapter, deleteChapter, updateChapter } from "@/actions/chapters";
-import { Pencil, Trash2, Eye, EyeOff, Check, X } from "lucide-react";
+import { Pencil, Trash2, Eye, EyeOff, Check, X, Images } from "lucide-react";
+import Link from "next/link";
 import type { Chapter } from "@/types/database";
 
 export function AdminChapterRow({ chapter }: { chapter: Chapter }) {
@@ -70,6 +71,9 @@ export function AdminChapterRow({ chapter }: { chapter: Chapter }) {
           <button onClick={() => setEditing(true)}>
             <Pencil size={16} />
           </button>
+          <Link href={`/admin/chapters/${chapter.id}/edit`} title="Kelola Halaman">
+            <Images size={16} />
+          </Link>
           <button
             disabled={pending}
             onClick={() =>

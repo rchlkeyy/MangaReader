@@ -23,8 +23,9 @@ export function AdminCommentRow({ comment }: { comment: any }) {
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            // admin moderation delete bypasses "own comment" RLS via admin policy
-            await supabase.from("comments").update({ is_deleted: true, content: "[dihapus oleh admin]" }).eq("id", comment.id);
+            if (!confirm("Hapus komentar ini secara permanen?")) return;
+            // admin bisa hapus komentar siapapun lewat RLS policy admin
+            await supabase.from("comments").delete().eq("id", comment.id);
             setHidden(true);
           })
         }

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import crypto from "crypto";
 
-export async function toggleBookmark(mangaId: string) {
+export async function toggleBookmark(chapterId: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Kamu harus login untuk bookmark");
@@ -13,7 +13,7 @@ export async function toggleBookmark(mangaId: string) {
   const { data: existing } = await supabase
     .from("bookmarks")
     .select("id")
-    .eq("manga_id", mangaId)
+    .eq("chapter_id", chapterId)
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -22,13 +22,13 @@ export async function toggleBookmark(mangaId: string) {
     revalidatePath("/bookmarks");
     return { bookmarked: false };
   } else {
-    await supabase.from("bookmarks").insert({ manga_id: mangaId, user_id: user.id });
+    await supabase.from("bookmarks").insert({ chapter_id: chapterId, user_id: user.id });
     revalidatePath("/bookmarks");
     return { bookmarked: true };
   }
 }
 
-export async function isBookmarked(mangaId: string) {
+export async function isBookmarked(chapterId: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return false;
@@ -36,7 +36,7 @@ export async function isBookmarked(mangaId: string) {
   const { data } = await supabase
     .from("bookmarks")
     .select("id")
-    .eq("manga_id", mangaId)
+    .eq("chapter_id", chapterId)
     .eq("user_id", user.id)
     .maybeSingle();
 

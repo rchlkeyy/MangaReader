@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
-  description: "Baca manga The Guy She Was Interested in Wasn't a Guy at All sub Indo.",
+  description: "Baca manga favoritmu dengan pengalaman membaca terbaik.",
   manifest: "/manifest.json",
   openGraph: {
     type: "website",
@@ -23,9 +23,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   robots: { index: true, follow: true },
-  verification: {
-    google: "HpY2TAn6qW85Cx1LjMc-anI01WYzgCPd6ij6fnxwqOM",
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

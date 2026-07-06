@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import { Eye, Bookmark as BookmarkIcon } from "lucide-react";
 
 export const metadata = { title: "Bookmark" };
 
@@ -12,31 +12,38 @@ export default async function BookmarksPage() {
 
   const { data: bookmarks } = await supabase
     .from("bookmarks")
-    .select("*, manga:manga(*)")
+    .select("*, chapter:chapters(*)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold">Bookmark Saya</h1>
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <h1 className="mb-6 text-2xl font-bold">Chapter yang Dibookmark</h1>
       {bookmarks?.length ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
           {bookmarks.map((b: any) => (
-            <Link key={b.id} href="/" className="glass flex gap-3 rounded-lg p-3">
-              {b.manga.cover_image_url && (
-                <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-md">
-                  <Image src={b.manga.cover_image_url} alt={b.manga.title} fill className="object-cover" />
+            <Link
+              key={b.id}
+              href={`/chapter/${b.chapter.chapter_number}`}
+              className="glass flex items-center justify-between rounded-lg p-4"
+            >
+              <div className="flex items-center gap-3">
+                <BookmarkIcon size={16} className="fill-primary text-primary" />
+                <div>
+                  <p className="font-medium">Chapter {b.chapter.chapter_number}</p>
+                  {b.chapter.title && <p className="text-sm text-muted-foreground">{b.chapter.title}</p>}
                 </div>
-              )}
-              <div>
-                <p className="font-medium">{b.manga.title}</p>
-                <p className="text-sm text-muted-foreground line-clamp-2">{b.manga.description}</p>
               </div>
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Eye size={13} /> {b.chapter.views}
+              </span>
             </Link>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">Belum ada bookmark.</p>
+        <p className="text-sm text-muted-foreground">
+          Belum ada chapter yang dibookmark. Buka halaman baca chapter dan klik ikon bookmark di kontrol atas.
+        </p>
       )}
     </div>
   );

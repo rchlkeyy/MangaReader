@@ -155,19 +155,53 @@ export async function reportComment(commentId: string, reason: string) {
   if (error) throw new Error(error.message);
 }
 
-export async function getComments(params: { chapterId?: string; mangaId?: string; page?: number }) {
+export async function getAllChapterComments(page = 1) {
+  const supabase = await createClient();
+  const pageSize = 20;
+
+  const { data, count, error } = await supabase
+    .from("comments")
+    .select("*, author:profiles!comments_user_id_fkey(*), chapter:chapters(chapter_number)", { count: "exact" })
+    .not("chapter_id", "is", null)
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: false })
+    .range((page - 1) * pageSize, page * pageSize - 1);
+
+  if (error) throw new Error(error.message);
+  return { comments: data ?? [], total: count ?? 0, pageSize };
+}
+
+export async function getUserComments(profileId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_user_comments", {
+    profile_id: profileId,
+    page_limit: 30,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+export async function getComments(params: {
+  chapterId?: string;
+  mangaId?: string;
+  page?: number;
+  sort?: "newest" | "oldest" | "popular";
+}) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   const pageSize = 20;
   const page = params.page ?? 1;
+  const sort = params.sort ?? "newest";
 
   let query = supabase
     .from("comments")
     .select("*, author:profiles!comments_user_id_fkey(*)", { count: "exact" })
     .is("parent_id", null)
-    .order("created_at", { ascending: false })
     .range((page - 1) * pageSize, page * pageSize - 1);
+
+  if (sort === "popular") query = query.order("like_count", { ascending: false });
+  else if (sort === "oldest") query = query.order("created_at", { ascending: true });
+  else query = query.order("created_at", { ascending: false });
 
   if (params.chapterId) query = query.eq("chapter_id", params.chapterId);
   if (params.mangaId) query = query.eq("manga_id", params.mangaId);

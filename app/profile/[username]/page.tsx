@@ -7,9 +7,13 @@ import {
   getFollowCounts,
   getCommentCount,
   isFollowing,
+  getFollowersList,
+  getFollowingList,
 } from "@/actions/social";
+import { getUserComments } from "@/actions/comments";
 import { FollowButton } from "@/components/social/follow-button";
-import { UserCircle, MessageSquare, Users, Calendar } from "lucide-react";
+import { ProfileTabs } from "@/components/social/profile-tabs";
+import { UserCircle, Users, MessageSquare, Calendar, ShieldCheck } from "lucide-react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import type { Metadata } from "next";
@@ -36,11 +40,15 @@ export default async function ProfilePage({
   const { data: { user } } = await supabase.auth.getUser();
   const isOwnProfile = user?.id === profile.id;
 
-  const [{ followers_count, following_count }, commentCount, following] = await Promise.all([
-    getFollowCounts(profile.id),
-    getCommentCount(profile.id),
-    user ? isFollowing(profile.id) : false,
-  ]);
+  const [{ followers_count, following_count }, commentCount, following, followers, followingList, userComments] =
+    await Promise.all([
+      getFollowCounts(profile.id),
+      getCommentCount(profile.id),
+      user ? isFollowing(profile.id) : false,
+      getFollowersList(profile.id),
+      getFollowingList(profile.id),
+      getUserComments(profile.id),
+    ]);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
@@ -55,7 +63,14 @@ export default async function ProfilePage({
           )}
 
           <div className="flex-1">
-            <h1 className="text-xl font-bold">{profile.display_name ?? profile.username}</h1>
+            <h1 className="flex items-center justify-center gap-2 text-xl font-bold sm:justify-start">
+              {profile.display_name ?? profile.username}
+              {profile.role === "admin" && (
+                <span className="flex items-center gap-0.5 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
+                  <ShieldCheck size={12} /> Admin
+                </span>
+              )}
+            </h1>
             <p className="text-sm text-muted-foreground">@{profile.username}</p>
             {profile.bio && <p className="mt-2 text-sm">{profile.bio}</p>}
 
@@ -85,6 +100,10 @@ export default async function ProfilePage({
             ) : null}
           </div>
         </div>
+      </div>
+
+      <div className="mt-6">
+        <ProfileTabs followers={followers} following={followingList} comments={userComments} />
       </div>
     </div>
   );

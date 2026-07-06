@@ -4,8 +4,22 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
-import { BookOpen, Bookmark, History, Menu, X, LogOut, LayoutDashboard, UserCircle } from "lucide-react";
+import {
+  BookOpen,
+  Bookmark,
+  History,
+  Menu,
+  X,
+  LogOut,
+  LayoutDashboard,
+  UserCircle,
+  ShieldCheck,
+  Heart,
+  Home,
+} from "lucide-react";
 import type { Profile } from "@/types/database";
+
+const TRAKTEER_URL = process.env.NEXT_PUBLIC_TRAKTEER_URL || "https://trakteer.id/";
 
 export function Navbar() {
   const supabase = createClient();
@@ -32,6 +46,7 @@ export function Navbar() {
   }, [supabase]);
 
   const links = [
+    { href: "/", label: "Beranda", icon: Home },
     { href: "/chapters", label: "Daftar Chapter", icon: BookOpen },
     { href: "/bookmarks", label: "Bookmark", icon: Bookmark },
     { href: "/history", label: "Riwayat", icon: History },
@@ -40,12 +55,6 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 glass">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
-          <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            MangaReader
-          </span>
-        </Link>
-
         <div className="hidden items-center gap-6 md:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground">
@@ -55,6 +64,14 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
+          <a
+            href={TRAKTEER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary transition hover:bg-primary/20"
+          >
+            <Heart size={15} className="fill-primary" /> Dukung
+          </a>
           {profile?.role === "admin" && (
             <Link href="/admin/dashboard" className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm text-primary">
               <LayoutDashboard size={15} /> Admin
@@ -71,6 +88,11 @@ export function Navbar() {
                   <UserCircle size={20} />
                 )}
                 {profile.display_name ?? profile.username}
+                {profile.role === "admin" && (
+                  <span className="flex items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                    <ShieldCheck size={10} /> Admin
+                  </span>
+                )}
               </Link>
               <button
                 onClick={() => supabase.auth.signOut()}
@@ -98,6 +120,14 @@ export function Navbar() {
               <l.icon size={16} /> {l.label}
             </Link>
           ))}
+          <a
+            href={TRAKTEER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 py-2 text-sm text-primary"
+          >
+            <Heart size={16} className="fill-primary" /> Dukung
+          </a>
           {profile?.role === "admin" && (
             <Link href="/admin/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm text-primary">
               <LayoutDashboard size={16} /> Admin

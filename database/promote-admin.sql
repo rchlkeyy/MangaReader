@@ -6,7 +6,7 @@
 
 update profiles
 set role = 'admin'
-where id = (select id from auth.users where email = 'rkn257257@gmail.com');
+where id = (select id from auth.users where email = 'admin@example.com');
 
 -- Verify:
 -- select id, username, role from profiles where role = 'admin';

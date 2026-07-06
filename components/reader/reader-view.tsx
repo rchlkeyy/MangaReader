@@ -20,6 +20,7 @@ import {
   PauseCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { BookmarkButton } from "@/components/manga/bookmark-button";
 
 interface PageData {
   id: string;
@@ -112,7 +113,8 @@ export function ReaderView({
             <button onClick={reader.toggleFullscreen} title="Fullscreen">
               {reader.isFullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
             </button>
-            <button onClick={() => reader.setUiHidden(true)} title="Sembunyikan UI">
+            <BookmarkButton chapterId={chapter.id} compact />
+            <button onClick={() => reader.setUiHidden(true)} title="Sembunyikan UI (tekan H untuk tampilkan lagi)">
               <EyeOff size={17} />
             </button>
           </div>
@@ -122,9 +124,9 @@ export function ReaderView({
       {reader.uiHidden && (
         <button
           onClick={() => reader.setUiHidden(false)}
-          className="fixed right-4 top-4 z-40 rounded-full bg-card/80 p-2 shadow-lg"
+          className="fixed right-4 top-4 z-[60] flex items-center gap-1.5 rounded-full bg-card px-3 py-2 text-xs font-medium shadow-lg ring-1 ring-border"
         >
-          <Eye size={18} />
+          <Eye size={16} /> Tampilkan UI
         </button>
       )}
 
