@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
-  description: "Baca manga favoritmu dengan pengalaman membaca terbaik.",
+  description: "Baca manga The Guy She Was Interested in Wasn't a Guy at All sub Indo.",
   manifest: "/manifest.json",
   openGraph: {
     type: "website",
