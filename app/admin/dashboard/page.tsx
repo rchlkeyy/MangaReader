@@ -1,0 +1,98 @@
+import { createClient } from "@/lib/supabase/server";
+import { Eye, Users, MessageSquare, Star, HardDrive, Upload } from "lucide-react";
+import Link from "next/link";
+
+async function getDashboardStats() {
+  const supabase = await createClient();
+
+  const [{ data: manga }, { count: userCount }, { count: commentCount }, { data: recentChapters }, { data: recentComments }] =
+    await Promise.all([
+      supabase.from("manga").select("*").single(),
+      supabase.from("profiles").select("*", { count: "exact", head: true }),
+      supabase.from("comments").select("*", { count: "exact", head: true }).eq("is_deleted", false),
+      supabase.from("chapters").select("*").order("created_at", { ascending: false }).limit(5),
+      supabase
+        .from("comments")
+        .select("*, author:profiles!comments_user_id_fkey(*)")
+        .eq("is_deleted", false)
+        .order("created_at", { ascending: false })
+        .limit(5),
+    ]);
+
+  return { manga, userCount, commentCount, recentChapters, recentComments };
+}
+
+export default async function AdminDashboardPage() {
+  const { manga, userCount, commentCount, recentChapters, recentComments } = await getDashboardStats();
+
+  const stats = [
+    { label: "Total Views", value: manga?.total_views.toLocaleString("id-ID") ?? 0, icon: Eye },
+    { label: "Pengguna", value: userCount ?? 0, icon: Users },
+    { label: "Komentar", value: commentCount ?? 0, icon: MessageSquare },
+    { label: "Rating", value: `${manga?.average_rating.toFixed(1) ?? 0} (${manga?.total_ratings ?? 0})`, icon: Star },
+  ];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
+        <Link
+          href="/admin/upload"
+          className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-white"
+        >
+          <Upload size={16} /> Upload Chapter
+        </Link>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="glass rounded-lg p-4">
+            <s.icon size={20} className="mb-2 text-primary" />
+            <p className="text-2xl font-bold">{s.value}</p>
+            <p className="text-sm text-muted-foreground">{s.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="glass rounded-lg p-4">
+          <h2 className="mb-3 font-semibold">Chapter Terbaru</h2>
+          <div className="space-y-2">
+            {recentChapters?.map((c) => (
+              <div key={c.id} className="flex items-center justify-between text-sm">
+                <span>Chapter {c.chapter_number} {c.title}</span>
+                <span className={c.is_published ? "text-green-500" : "text-yellow-500"}>
+                  {c.is_published ? "Published" : "Draft"}
+                </span>
+              </div>
+            ))}
+          </div>
+          <Link href="/admin/chapters" className="mt-3 inline-block text-sm text-primary">
+            Kelola semua chapter →
+          </Link>
+        </div>
+
+        <div className="glass rounded-lg p-4">
+          <h2 className="mb-3 font-semibold">Komentar Terbaru</h2>
+          <div className="space-y-2">
+            {recentComments?.map((c: any) => (
+              <div key={c.id} className="text-sm">
+                <span className="font-medium">{c.author?.username}: </span>
+                <span className="text-muted-foreground line-clamp-1">{c.content}</span>
+              </div>
+            ))}
+          </div>
+          <Link href="/admin/comments" className="mt-3 inline-block text-sm text-primary">
+            Kelola semua komentar →
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-6">
+        <Link href="/admin/manga-settings" className="text-sm text-primary">
+          Edit informasi manga (cover, banner, deskripsi) →
+        </Link>
+      </div>
+    </div>
+  );
+}

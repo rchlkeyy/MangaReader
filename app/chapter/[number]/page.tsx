@@ -1,0 +1,39 @@
+import { getChapterWithPages, getMangaWithStats } from "@/services/manga-service";
+import { ReaderView } from "@/components/reader/reader-view";
+import { CommentSection } from "@/components/comments/comment-section";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ number: string }>;
+}): Promise<Metadata> {
+  const { number } = await params;
+  const manga = await getMangaWithStats();
+  return {
+    title: `Chapter ${number} - ${manga.title}`,
+    alternates: { canonical: `/chapter/${number}` },
+  };
+}
+
+export default async function ChapterPage({
+  params,
+}: {
+  params: Promise<{ number: string }>;
+}) {
+  const { number } = await params;
+  const chapterNumber = parseFloat(number);
+  const [chapter, manga] = await Promise.all([
+    getChapterWithPages(chapterNumber),
+    getMangaWithStats(),
+  ]);
+
+  return (
+    <div>
+      <ReaderView chapter={chapter} mangaId={manga.id} mangaTitle={manga.title} />
+      <div className="mx-auto max-w-3xl px-4 py-10">
+        <CommentSection chapterId={chapter.id} />
+      </div>
+    </div>
+  );
+}

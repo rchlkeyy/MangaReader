@@ -1,0 +1,106 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { BookOpen, Bookmark, History, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import type { Profile } from "@/types/database";
+
+export function Navbar() {
+  const supabase = createClient();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+      setProfile(data);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!session?.user) {
+        setProfile(null);
+        return;
+      }
+      const { data } = await supabase.from("profiles").select("*").eq("id", session.user.id).single();
+      setProfile(data);
+    });
+
+    return () => sub.subscription.unsubscribe();
+  }, [supabase]);
+
+  const links = [
+    { href: "/chapters", label: "Daftar Chapter", icon: BookOpen },
+    { href: "/bookmarks", label: "Bookmark", icon: Bookmark },
+    { href: "/history", label: "Riwayat", icon: History },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 glass">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
+          <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            MangaReader
+          </span>
+        </Link>
+
+        <div className="hidden items-center gap-6 md:flex">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground">
+              <l.icon size={16} /> {l.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="hidden items-center gap-3 md:flex">
+          {profile?.role === "admin" && (
+            <Link href="/admin/dashboard" className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm text-primary">
+              <LayoutDashboard size={15} /> Admin
+            </Link>
+          )}
+          {profile ? (
+            <button
+              onClick={() => supabase.auth.signOut()}
+              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted"
+            >
+              <LogOut size={15} /> Keluar
+            </button>
+          ) : (
+            <Link href="/login" className="rounded-md bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-sm font-medium text-white">
+              Masuk
+            </Link>
+          )}
+        </div>
+
+        <button className="md:hidden" onClick={() => setOpen(!open)}>
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </nav>
+
+      {open && (
+        <div className="border-t border-border px-4 py-3 md:hidden animate-fade-in">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm">
+              <l.icon size={16} /> {l.label}
+            </Link>
+          ))}
+          {profile?.role === "admin" && (
+            <Link href="/admin/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm text-primary">
+              <LayoutDashboard size={16} /> Admin
+            </Link>
+          )}
+          {profile ? (
+            <button onClick={() => supabase.auth.signOut()} className="flex items-center gap-2 py-2 text-sm">
+              <LogOut size={16} /> Keluar
+            </button>
+          ) : (
+            <Link href="/login" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-primary">
+              Masuk
+            </Link>
+          )}
+        </div>
+      )}
+    </header>
+  );
+}
