@@ -23,6 +23,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   robots: { index: true, follow: true },
+  verification: {
+    google: "HpY2TAn6qW85Cx1LjMc-anI01WYzgCPd6ij6fnxwqOM",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
