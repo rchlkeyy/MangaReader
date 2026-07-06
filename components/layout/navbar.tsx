@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { BookOpen, Bookmark, History, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import Image from "next/image";
+import { BookOpen, Bookmark, History, Menu, X, LogOut, LayoutDashboard, UserCircle } from "lucide-react";
 import type { Profile } from "@/types/database";
 
 export function Navbar() {
@@ -60,12 +61,24 @@ export function Navbar() {
             </Link>
           )}
           {profile ? (
-            <button
-              onClick={() => supabase.auth.signOut()}
-              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted"
-            >
-              <LogOut size={15} /> Keluar
-            </button>
+            <>
+              <Link href={`/profile/${profile.username}`} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+                {profile.avatar_url ? (
+                  <div className="relative h-6 w-6 overflow-hidden rounded-full">
+                    <Image src={profile.avatar_url} alt="" fill className="object-cover" />
+                  </div>
+                ) : (
+                  <UserCircle size={20} />
+                )}
+                {profile.display_name ?? profile.username}
+              </Link>
+              <button
+                onClick={() => supabase.auth.signOut()}
+                className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted"
+              >
+                <LogOut size={15} /> Keluar
+              </button>
+            </>
           ) : (
             <Link href="/login" className="rounded-md bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-sm font-medium text-white">
               Masuk
@@ -91,9 +104,14 @@ export function Navbar() {
             </Link>
           )}
           {profile ? (
-            <button onClick={() => supabase.auth.signOut()} className="flex items-center gap-2 py-2 text-sm">
-              <LogOut size={16} /> Keluar
-            </button>
+            <>
+              <Link href={`/profile/${profile.username}`} onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm">
+                <UserCircle size={16} /> Profil Saya
+              </Link>
+              <button onClick={() => supabase.auth.signOut()} className="flex items-center gap-2 py-2 text-sm">
+                <LogOut size={16} /> Keluar
+              </button>
+            </>
           ) : (
             <Link href="/login" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-primary">
               Masuk

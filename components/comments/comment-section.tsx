@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import EmojiPicker from "emoji-picker-react";
@@ -14,7 +16,7 @@ import {
   getComments,
 } from "@/actions/comments";
 import type { Comment } from "@/types/database";
-import { Heart, Reply, Pencil, Trash2, Flag, Smile, Send } from "lucide-react";
+import { Heart, Reply, Pencil, Trash2, Flag, Smile, Send, UserCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
@@ -159,9 +161,18 @@ function CommentItem({
   return (
     <div className="glass rounded-lg p-4">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">
-          {comment.author?.display_name ?? comment.author?.username}
-        </span>
+        <Link href={`/profile/${comment.author?.username}`} className="flex items-center gap-2">
+          {comment.author?.avatar_url ? (
+            <div className="relative h-7 w-7 overflow-hidden rounded-full">
+              <Image src={comment.author.avatar_url} alt="" fill className="object-cover" />
+            </div>
+          ) : (
+            <UserCircle size={28} className="text-muted-foreground" />
+          )}
+          <span className="text-sm font-medium hover:underline">
+            {comment.author?.display_name ?? comment.author?.username}
+          </span>
+        </Link>
         <span className="text-xs text-muted-foreground">
           {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true, locale: idLocale })}
           {comment.is_edited && " · diedit"}
@@ -309,7 +320,16 @@ function ReplyItem({
   return (
     <div>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{reply.author?.display_name ?? reply.author?.username}</span>
+        <Link href={`/profile/${reply.author?.username}`} className="flex items-center gap-2">
+          {reply.author?.avatar_url ? (
+            <div className="relative h-6 w-6 overflow-hidden rounded-full">
+              <Image src={reply.author.avatar_url} alt="" fill className="object-cover" />
+            </div>
+          ) : (
+            <UserCircle size={24} className="text-muted-foreground" />
+          )}
+          <span className="text-sm font-medium hover:underline">{reply.author?.display_name ?? reply.author?.username}</span>
+        </Link>
         <span className="text-xs text-muted-foreground">
           {formatDistanceToNow(new Date(reply.created_at), { addSuffix: true, locale: idLocale })}
           {reply.is_edited && " · diedit"}
