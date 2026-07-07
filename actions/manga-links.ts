@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
 async function requireAdmin() {
@@ -48,7 +48,6 @@ export async function deleteMangaLink(linkId: string) {
 }
 
 export async function uploadLoadingIcon(mangaId: string, file: File) {
-  const { createAdminClient } = await import("@/lib/supabase/server");
   const supabase = await requireAdmin();
   const admin = createAdminClient();
 

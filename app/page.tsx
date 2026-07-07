@@ -47,10 +47,10 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
+      <section className="relative min-h-[420px] overflow-hidden sm:min-h-[480px]">
         {manga.banner_image_url && (
           <div className="absolute inset-0 -z-10">
-            <Image src={manga.banner_image_url} alt="" fill priority className="object-cover opacity-25" />
+            <Image src={manga.banner_image_url} alt="" fill priority className="object-cover object-center opacity-25" />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
           </div>
         )}
@@ -84,7 +84,7 @@ export default async function HomePage() {
               {chapters[0] && (
                 <Link
                   href={`/chapter/${chapters[0].chapter_number}`}
-                  className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+                  className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-black transition hover:opacity-90"
                 >
                   <BookOpen size={16} /> Baca Chapter Terbaru
                 </Link>

@@ -16,10 +16,12 @@ import {
   ShieldCheck,
   Heart,
   Home,
+  MessageCircle,
 } from "lucide-react";
 import type { Profile } from "@/types/database";
 
 const TRAKTEER_URL = process.env.NEXT_PUBLIC_TRAKTEER_URL || "https://trakteer.id/";
+const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_URL || "https://discord.gg/";
 
 export function Navbar() {
   const supabase = createClient();
@@ -65,12 +67,20 @@ export function Navbar() {
 
         <div className="hidden items-center gap-3 md:flex">
           <a
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted"
+          >
+            <MessageCircle size={15} /> Discord
+          </a>
+          <a
             href={TRAKTEER_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary transition hover:bg-primary/20"
           >
-            <Heart size={15} className="fill-primary" /> Dukung
+            <Heart size={15} className="fill-primary" /> Support
           </a>
           {profile?.role === "admin" && (
             <Link href="/admin/dashboard" className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm text-primary">
@@ -102,7 +112,7 @@ export function Navbar() {
               </button>
             </>
           ) : (
-            <Link href="/login" className="rounded-md bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-sm font-medium text-white">
+            <Link href="/login" className="rounded-md bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-sm font-medium text-black">
               Masuk
             </Link>
           )}
@@ -121,12 +131,20 @@ export function Navbar() {
             </Link>
           ))}
           <a
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 py-2 text-sm"
+          >
+            <MessageCircle size={16} /> Discord
+          </a>
+          <a
             href={TRAKTEER_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 py-2 text-sm text-primary"
           >
-            <Heart size={16} className="fill-primary" /> Dukung
+            <Heart size={16} className="fill-primary" /> Support
           </a>
           {profile?.role === "admin" && (
             <Link href="/admin/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm text-primary">

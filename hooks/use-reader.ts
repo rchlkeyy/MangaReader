@@ -4,10 +4,12 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { saveReadingProgress, recordChapterView } from "@/actions/reading";
 
 type FitMode = "width" | "original";
+export type ReadingMode = "vertical" | "horizontal";
 
 export function useReader(params: {
   mangaId: string;
   chapterId: string;
+  totalPages: number;
   initialScroll?: number;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -17,31 +19,32 @@ export function useReader(params: {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [uiHidden, setUiHidden] = useState(false);
   const [autoScroll, setAutoScroll] = useState(false);
+  const [autoScrollSpeed, setAutoScrollSpeed] = useState(1); // 1 = normal, 0.5 = pelan, 3 = cepat
   const [readerWidth, setReaderWidth] = useState(800);
+  const [readingMode, setReadingMode] = useState<ReadingMode>("vertical");
+  const [currentPage, setCurrentPage] = useState(0);
 
   // record view once on mount
   useEffect(() => {
     recordChapterView(params.chapterId);
   }, [params.chapterId]);
 
-  // scroll restoration
+  // scroll restoration (vertical mode, window-level scroll)
   useEffect(() => {
-    if (params.initialScroll && containerRef.current) {
-      const el = containerRef.current;
-      const target = params.initialScroll * (el.scrollHeight - el.clientHeight);
-      el.scrollTo({ top: target });
+    if (params.initialScroll && readingMode === "vertical") {
+      const target = params.initialScroll * (document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: target });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [readingMode]);
 
-  // progress bar + save position (throttled)
+  // progress bar + save position (throttled) — pakai window scroll, bukan container sendiri
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
+    if (readingMode !== "vertical") return;
     let lastSave = 0;
     const onScroll = () => {
-      const pct = el.scrollTop / (el.scrollHeight - el.clientHeight || 1);
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? window.scrollY / scrollable : 0;
       setProgress(Math.min(1, Math.max(0, pct)));
 
       const now = Date.now();
@@ -50,21 +53,27 @@ export function useReader(params: {
         saveReadingProgress(params.mangaId, params.chapterId, pct);
       }
     };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [params.mangaId, params.chapterId, readingMode]);
 
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
-  }, [params.mangaId, params.chapterId]);
-
-  // auto scroll mode
+  // progress bar untuk mode horizontal, berdasarkan halaman aktif
   useEffect(() => {
-    if (!autoScroll) return;
-    const el = containerRef.current;
-    if (!el) return;
+    if (readingMode !== "horizontal" || params.totalPages === 0) return;
+    const pct = (currentPage + 1) / params.totalPages;
+    setProgress(pct);
+    saveReadingProgress(params.mangaId, params.chapterId, pct);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, readingMode]);
+
+  // auto scroll mode (vertical only) — kecepatan bisa diatur
+  useEffect(() => {
+    if (!autoScroll || readingMode !== "vertical") return;
     const interval = setInterval(() => {
-      el.scrollBy({ top: 1 });
+      window.scrollBy({ top: autoScrollSpeed });
     }, 30);
     return () => clearInterval(interval);
-  }, [autoScroll]);
+  }, [autoScroll, autoScrollSpeed, readingMode]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -74,6 +83,14 @@ export function useReader(params: {
       document.exitFullscreen();
       setIsFullscreen(false);
     }
+  }, []);
+
+  const nextPage = useCallback(() => {
+    setCurrentPage((p) => Math.min(params.totalPages - 1, p + 1));
+  }, [params.totalPages]);
+
+  const prevPage = useCallback(() => {
+    setCurrentPage((p) => Math.max(0, p - 1));
   }, []);
 
   return {
@@ -89,7 +106,15 @@ export function useReader(params: {
     setUiHidden,
     autoScroll,
     setAutoScroll,
+    autoScrollSpeed,
+    setAutoScrollSpeed,
     readerWidth,
     setReaderWidth,
+    readingMode,
+    setReadingMode,
+    currentPage,
+    setCurrentPage,
+    nextPage,
+    prevPage,
   };
 }

@@ -18,6 +18,9 @@ import {
   Eye,
   PlayCircle,
   PauseCircle,
+  Rows3,
+  Columns3,
+  Gauge,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { BookmarkButton } from "@/components/manga/bookmark-button";
@@ -50,6 +53,7 @@ export function ReaderView({
 }) {
   const router = useRouter();
   const [initialScroll, setInitialScroll] = useState<number | undefined>(undefined);
+  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
 
   useEffect(() => {
     getContinueReading(mangaId).then((h) => {
@@ -57,32 +61,45 @@ export function ReaderView({
     });
   }, [mangaId, chapter.id]);
 
-  const reader = useReader({ mangaId, chapterId: chapter.id, initialScroll });
+  const reader = useReader({
+    mangaId,
+    chapterId: chapter.id,
+    totalPages: chapter.pages.length,
+    initialScroll,
+  });
+
+  const goNextChapter = () => chapter.nextChapterNumber && router.push(`/chapter/${chapter.nextChapterNumber}`);
+  const goPrevChapter = () => chapter.prevChapterNumber && router.push(`/chapter/${chapter.prevChapterNumber}`);
 
   // keyboard navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight" && chapter.nextChapterNumber) {
-        router.push(`/chapter/${chapter.nextChapterNumber}`);
-      } else if (e.key === "ArrowLeft" && chapter.prevChapterNumber) {
-        router.push(`/chapter/${chapter.prevChapterNumber}`);
-      } else if (e.key === "f") {
-        reader.toggleFullscreen();
-      } else if (e.key === "h") {
-        reader.setUiHidden((v) => !v);
-      } else if (e.key === "+" || e.key === "=") {
-        reader.setZoom((z) => Math.min(2, z + 0.1));
-      } else if (e.key === "-") {
-        reader.setZoom((z) => Math.max(0.5, z - 0.1));
+      if (reader.readingMode === "horizontal") {
+        if (e.key === "ArrowRight") {
+          if (reader.currentPage >= chapter.pages.length - 1) goNextChapter();
+          else reader.nextPage();
+        } else if (e.key === "ArrowLeft") {
+          if (reader.currentPage <= 0) goPrevChapter();
+          else reader.prevPage();
+        }
+      } else {
+        if (e.key === "ArrowRight" && chapter.nextChapterNumber) goNextChapter();
+        else if (e.key === "ArrowLeft" && chapter.prevChapterNumber) goPrevChapter();
       }
+      if (e.key === "f") reader.toggleFullscreen();
+      else if (e.key === "h") reader.setUiHidden((v) => !v);
+      else if (e.key === "+" || e.key === "=") reader.setZoom((z) => Math.min(2, z + 0.1));
+      else if (e.key === "-") reader.setZoom((z) => Math.max(0.5, z - 0.1));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapter.nextChapterNumber, chapter.prevChapterNumber]);
+  }, [chapter.nextChapterNumber, chapter.prevChapterNumber, reader.readingMode, reader.currentPage]);
+
+  const currentImage = chapter.pages[reader.currentPage];
 
   return (
-    <div className="relative">
+    <div ref={reader.containerRef} className="relative">
       {/* progress bar */}
       <div className="fixed top-0 left-0 z-50 h-1 w-full bg-muted">
         <div
@@ -93,23 +110,58 @@ export function ReaderView({
 
       {/* top controls */}
       {!reader.uiHidden && (
-        <div className="glass sticky top-1 z-40 mx-auto flex max-w-3xl items-center justify-between rounded-lg px-4 py-2.5">
-          <Link href="/chapters" className="flex items-center gap-1.5 text-sm">
-            <List size={16} /> Daftar Chapter
+        <div className="glass sticky top-1 z-40 mx-2 flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2.5 sm:mx-auto">
+          <Link href="/chapters" className="flex items-center gap-1.5 text-sm shrink-0">
+            <List size={16} /> <span className="hidden sm:inline">Daftar Chapter</span>
           </Link>
-          <span className="text-sm font-medium">
+          <span className="order-last w-full text-center text-xs text-muted-foreground sm:order-none sm:w-auto sm:text-sm sm:font-medium sm:text-foreground">
             {mangaTitle} — Ch. {chapter.chapter_number}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => reader.setReadingMode((m) => (m === "vertical" ? "horizontal" : "vertical"))}
+              title="Ganti mode baca"
+            >
+              {reader.readingMode === "vertical" ? <Rows3 size={17} /> : <Columns3 size={17} />}
+            </button>
             <button onClick={() => reader.setZoom((z) => Math.max(0.5, z - 0.1))} title="Zoom out">
               <ZoomOut size={17} />
             </button>
             <button onClick={() => reader.setZoom((z) => Math.min(2, z + 0.1))} title="Zoom in">
               <ZoomIn size={17} />
             </button>
-            <button onClick={() => reader.setAutoScroll((v) => !v)} title="Auto scroll">
-              {reader.autoScroll ? <PauseCircle size={17} /> : <PlayCircle size={17} />}
-            </button>
+            {reader.readingMode === "vertical" && (
+              <>
+                <button onClick={() => reader.setAutoScroll((v) => !v)} title="Auto scroll">
+                  {reader.autoScroll ? <PauseCircle size={17} /> : <PlayCircle size={17} />}
+                </button>
+                <div className="relative">
+                  <button onClick={() => setShowSpeedMenu((v) => !v)} title="Kecepatan auto scroll">
+                    <Gauge size={17} />
+                  </button>
+                  {showSpeedMenu && (
+                    <div className="glass absolute right-0 top-6 z-20 w-32 rounded-lg p-2">
+                      <p className="mb-1 text-[10px] text-muted-foreground">Kecepatan</p>
+                      {[0.5, 1, 2, 3].map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => {
+                            reader.setAutoScrollSpeed(s);
+                            setShowSpeedMenu(false);
+                          }}
+                          className={cn(
+                            "block w-full rounded px-2 py-1 text-left text-xs hover:bg-muted",
+                            reader.autoScrollSpeed === s && "text-primary"
+                          )}
+                        >
+                          {s}x
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
             <button onClick={reader.toggleFullscreen} title="Fullscreen">
               {reader.isFullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
             </button>
@@ -130,59 +182,89 @@ export function ReaderView({
         </button>
       )}
 
-      {/* reader strip */}
-      <div
-        ref={reader.containerRef}
-        className="mx-auto flex max-h-screen flex-col items-center gap-1 overflow-y-auto py-4"
-        style={{ maxWidth: `${800 * reader.zoom}px` }}
-      >
-        {chapter.pages.map((page, idx) => (
-          <div key={page.id} className="w-full">
+      {/* reader area */}
+      {reader.readingMode === "vertical" ? (
+        <div
+          className="mx-auto flex flex-col items-center gap-1 py-4"
+          style={{ maxWidth: `${800 * reader.zoom}px` }}
+        >
+          {chapter.pages.map((page, idx) => (
+            <div key={page.id} className="w-full">
+              <Image
+                src={page.image_url}
+                alt={`Halaman ${page.page_number}`}
+                width={page.width ?? 800}
+                height={page.height ?? 1200}
+                loading={idx < 2 ? "eager" : "lazy"}
+                priority={idx < 2}
+                className="w-full"
+                sizes="(max-width: 800px) 100vw, 800px"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = "/placeholder-page-error.svg";
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="relative flex min-h-[70vh] items-center justify-center py-4">
+          <button
+            onClick={() => (reader.currentPage <= 0 ? goPrevChapter() : reader.prevPage())}
+            className="absolute left-0 z-10 flex h-full w-1/4 items-center justify-start pl-2 opacity-0 hover:opacity-100"
+          >
+            <ChevronLeft size={32} className="rounded-full bg-black/50 p-1 text-white" />
+          </button>
+          {currentImage && (
             <Image
-              src={page.image_url}
-              alt={`Halaman ${page.page_number}`}
-              width={page.width ?? 800}
-              height={page.height ?? 1200}
-              loading={idx < 2 ? "eager" : "lazy"}
-              priority={idx < 2}
-              className="w-full"
-              sizes="(max-width: 800px) 100vw, 800px"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = "/placeholder-page-error.svg";
-              }}
+              src={currentImage.image_url}
+              alt={`Halaman ${currentImage.page_number}`}
+              width={currentImage.width ?? 800}
+              height={currentImage.height ?? 1200}
+              priority
+              className="max-h-[85vh] w-auto object-contain"
+              style={{ maxWidth: `${800 * reader.zoom}px` }}
             />
-          </div>
-        ))}
-      </div>
+          )}
+          <button
+            onClick={() => (reader.currentPage >= chapter.pages.length - 1 ? goNextChapter() : reader.nextPage())}
+            className="absolute right-0 z-10 flex h-full w-1/4 items-center justify-end pr-2 opacity-0 hover:opacity-100"
+          >
+            <ChevronRight size={32} className="rounded-full bg-black/50 p-1 text-white" />
+          </button>
+          <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+            {reader.currentPage + 1} / {chapter.pages.length}
+          </span>
+        </div>
+      )}
 
       {/* bottom nav */}
       {!reader.uiHidden && (
-        <div className="glass mx-auto mb-6 flex max-w-3xl items-center justify-between rounded-lg px-4 py-3">
+        <div className="glass mx-2 mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-3 sm:mx-auto">
           <button
             disabled={!chapter.prevChapterNumber}
-            onClick={() => chapter.prevChapterNumber && router.push(`/chapter/${chapter.prevChapterNumber}`)}
+            onClick={goPrevChapter}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-4 py-2 text-sm",
+              "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm sm:px-4",
               chapter.prevChapterNumber ? "bg-muted hover:opacity-80" : "opacity-40"
             )}
           >
-            <ChevronLeft size={16} /> Sebelumnya
+            <ChevronLeft size={16} /> <span className="hidden xs:inline">Sebelumnya</span>
           </button>
           <Link href="/chapters" className="text-sm text-muted-foreground">
             Semua Chapter
           </Link>
           <button
             disabled={!chapter.nextChapterNumber}
-            onClick={() => chapter.nextChapterNumber && router.push(`/chapter/${chapter.nextChapterNumber}`)}
+            onClick={goNextChapter}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-4 py-2 text-sm",
+              "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm sm:px-4",
               chapter.nextChapterNumber
-                ? "bg-gradient-to-r from-primary to-accent text-white hover:opacity-90"
+                ? "bg-gradient-to-r from-primary to-accent text-black hover:opacity-90"
                 : "opacity-40"
             )}
           >
-            Selanjutnya <ChevronRight size={16} />
+            <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={16} />
           </button>
         </div>
       )}

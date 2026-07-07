@@ -105,6 +105,61 @@ export async function uploadChapterPages(chapterId: string, files: File[]) {
   return uploaded;
 }
 
+export async function appendChapterPages(chapterId: string, files: File[]) {
+  const { supabase } = await requireAdmin();
+  const admin = createAdminClient();
+
+  const { data: chapter, error: chErr } = await supabase
+    .from("chapters")
+    .select("id, manga_id, chapter_number")
+    .eq("id", chapterId)
+    .single();
+  if (chErr || !chapter) throw new Error("Chapter not found");
+
+  const { data: existingPages } = await supabase
+    .from("pages")
+    .select("page_number")
+    .eq("chapter_id", chapterId)
+    .order("page_number", { ascending: false })
+    .limit(1);
+  let nextPageNumber = (existingPages?.[0]?.page_number ?? 0) + 1;
+
+  const uploaded: { page_number: number; image_url: string }[] = [];
+
+  for (const file of files) {
+    const ext = file.name.split(".").pop()?.toLowerCase() ?? "webp";
+    if (!["webp", "png", "jpg", "jpeg"].includes(ext)) {
+      throw new Error(`Format tidak didukung: ${file.name}`);
+    }
+
+    const path = `${chapter.manga_id}/${chapter.chapter_number}/${String(nextPageNumber).padStart(3, "0")}.${ext}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    const { error: upErr } = await admin.storage.from("chapters").upload(path, buffer, {
+      contentType: file.type,
+      upsert: true,
+    });
+    if (upErr) throw new Error(`Upload gagal untuk ${file.name}: ${upErr.message}`);
+
+    const { data: pub } = admin.storage.from("chapters").getPublicUrl(path);
+    uploaded.push({ page_number: nextPageNumber, image_url: pub.publicUrl });
+    nextPageNumber++;
+  }
+
+  const { error: insErr } = await supabase.from("pages").insert(
+    uploaded.map((p) => ({
+      chapter_id: chapterId,
+      page_number: p.page_number,
+      image_url: p.image_url,
+    }))
+  );
+  if (insErr) throw new Error(insErr.message);
+
+  revalidatePath("/admin/chapters");
+  revalidatePath("/chapter/[number]", "page");
+  return uploaded;
+}
+
 export async function replacePageImage(pageId: string, file: File) {
   const { supabase } = await requireAdmin();
   const admin = createAdminClient();

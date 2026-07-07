@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
-import { replacePageImage, deletePageImage, reorderPages } from "@/actions/chapters";
-import { ArrowUp, ArrowDown, Trash2, RefreshCw } from "lucide-react";
+import { replacePageImage, deletePageImage, reorderPages, appendChapterPages } from "@/actions/chapters";
+import { ArrowUp, ArrowDown, Trash2, RefreshCw, Plus } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import type { Page } from "@/types/database";
 
@@ -45,8 +45,38 @@ export function ChapterPagesManager({ chapterId, initialPages }: { chapterId: st
     });
   };
 
+  const handleAppend = (files: FileList) => {
+    startTransition(async () => {
+      const uploaded = await appendChapterPages(chapterId, Array.from(files));
+      const newPages: Page[] = uploaded.map((u, i) => ({
+        id: `temp-${Date.now()}-${i}`,
+        chapter_id: chapterId,
+        page_number: u.page_number,
+        image_url: u.image_url,
+        width: null,
+        height: null,
+        created_at: new Date().toISOString(),
+      }));
+      setPages((prev) => [...prev, ...newPages]);
+    });
+  };
+
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+    <div>
+      <label className="mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border py-4 text-sm hover:bg-muted">
+        <Plus size={16} /> Upload Halaman Baru (ditambahkan di akhir)
+        <input
+          type="file"
+          multiple
+          accept="image/webp,image/png,image/jpeg"
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files?.length) handleAppend(e.target.files);
+          }}
+        />
+      </label>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
       {pages.map((page, i) => (
         <div key={page.id} className="glass rounded-lg p-2">
           <div className="relative mb-2 aspect-[2/3] overflow-hidden rounded-md bg-muted">
@@ -88,6 +118,7 @@ export function ChapterPagesManager({ chapterId, initialPages }: { chapterId: st
         </div>
       ))}
       {pages.length === 0 && <p className="col-span-full text-sm text-muted-foreground">Belum ada halaman.</p>}
+      </div>
     </div>
   );
 }

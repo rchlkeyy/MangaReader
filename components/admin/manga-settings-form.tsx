@@ -137,7 +137,7 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
         <button
           type="submit"
           disabled={pending}
-          className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-black disabled:opacity-50"
         >
           {saved && <CheckCircle2 size={16} />}
           {saved ? "Tersimpan" : "Simpan Perubahan"}

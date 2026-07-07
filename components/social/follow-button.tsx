@@ -28,7 +28,7 @@ export function FollowButton({
         "flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition disabled:opacity-50",
         following
           ? "border border-border hover:bg-muted"
-          : "bg-gradient-to-r from-primary to-accent text-white hover:opacity-90"
+          : "bg-gradient-to-r from-primary to-accent text-black hover:opacity-90"
       )}
     >
       {following ? <UserCheck size={16} /> : <UserPlus size={16} />}

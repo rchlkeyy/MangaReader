@@ -17,7 +17,7 @@ export async function getLatestChapters(limit = 6) {
     .limit(limit);
 
   if (error) throw new Error(error.message);
-  return data;
+  return data.map((c) => ({ ...c, chapter_number: Number(c.chapter_number) }));
 }
 
 export async function getAllChapters(params: { search?: string; sort?: "asc" | "desc" }) {
@@ -32,7 +32,7 @@ export async function getAllChapters(params: { search?: string; sort?: "asc" | "
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return data;
+  return data.map((c) => ({ ...c, chapter_number: Number(c.chapter_number) }));
 }
 
 export async function getChapterWithPages(chapterNumber: number) {
@@ -67,8 +67,9 @@ export async function getChapterWithPages(chapterNumber: number) {
 
   return {
     ...chapter,
+    chapter_number: Number(chapter.chapter_number),
     pages: chapter.pages.sort((a: any, b: any) => a.page_number - b.page_number),
-    nextChapterNumber: next?.chapter_number ?? null,
-    prevChapterNumber: prev?.chapter_number ?? null,
+    nextChapterNumber: next?.chapter_number != null ? Number(next.chapter_number) : null,
+    prevChapterNumber: prev?.chapter_number != null ? Number(prev.chapter_number) : null,
   };
 }

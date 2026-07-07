@@ -155,6 +155,28 @@ export async function reportComment(commentId: string, reason: string) {
   if (error) throw new Error(error.message);
 }
 
+export async function uploadCommentImage(file: File) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Kamu harus login untuk upload gambar");
+
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "webp";
+  if (!["webp", "png", "jpg", "jpeg", "gif"].includes(ext)) {
+    throw new Error("Format gambar tidak didukung");
+  }
+
+  const path = `${user.id}/${Date.now()}.${ext}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const { error: upErr } = await supabase.storage.from("comment-images").upload(path, buffer, {
+    contentType: file.type,
+  });
+  if (upErr) throw new Error(upErr.message);
+
+  const { data: pub } = supabase.storage.from("comment-images").getPublicUrl(path);
+  return pub.publicUrl;
+}
+
 export async function getAllChapterComments(page = 1) {
   const supabase = await createClient();
   const pageSize = 20;
