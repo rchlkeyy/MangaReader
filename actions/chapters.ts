@@ -214,6 +214,19 @@ export async function getChapterPages(chapterId: string) {
   if (error) throw new Error(error.message);
   return data;
 }
+
+export async function getReadChapterIds(chapterIds: string[]) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || chapterIds.length === 0) return [];
+
+  const { data, error } = await supabase.rpc("get_read_chapter_ids", {
+    p_user_id: user.id,
+    p_chapter_ids: chapterIds,
+  });
+  if (error) return [];
+  return (data ?? []).map((d: any) => d.get_read_chapter_ids ?? d);
+}
 export async function reorderPages(chapterId: string, orderedPageIds: string[]) {
   const { supabase } = await requireAdmin();
 

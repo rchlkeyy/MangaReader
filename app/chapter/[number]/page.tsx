@@ -1,5 +1,6 @@
 import { getChapterWithPages, getMangaWithStats } from "@/services/manga-service";
 import { ReaderView } from "@/components/reader/reader-view";
+import { ChapterLikeButton } from "@/components/reader/chapter-like-button";
 import { CommentSection } from "@/components/comments/comment-section";
 import type { Metadata } from "next";
 
@@ -31,6 +32,9 @@ export default async function ChapterPage({
   return (
     <div>
       <ReaderView chapter={chapter} mangaId={manga.id} mangaTitle={manga.title} />
+      <div className="mx-auto flex max-w-3xl justify-center px-4 pt-6">
+        <ChapterLikeButton chapterId={chapter.id} />
+      </div>
       <div className="mx-auto max-w-3xl px-4 py-10">
         <CommentSection chapterId={chapter.id} />
       </div>

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
-import { updateMangaInfo, updateMangaCover, updateMangaBanner } from "@/actions/manga";
+import { updateMangaInfo, updateMangaCover, updateMangaBanner, updateMangaBannerMobile } from "@/actions/manga";
 import { uploadLoadingIcon, addMangaLink, deleteMangaLink } from "@/actions/manga-links";
 import type { Manga, MangaLink } from "@/types/database";
 import { CheckCircle2, Trash2, Plus } from "lucide-react";
@@ -13,6 +13,7 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
   const [saved, setSaved] = useState(false);
   const [coverPreview, setCoverPreview] = useState(manga.cover_image_url);
   const [bannerPreview, setBannerPreview] = useState(manga.banner_image_url);
+  const [bannerMobilePreview, setBannerMobilePreview] = useState(manga.banner_mobile_url);
   const [iconPreview, setIconPreview] = useState(manga.loading_icon_url);
   const [linkList, setLinkList] = useState(links);
   const [newLabel, setNewLabel] = useState("");
@@ -31,7 +32,7 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
         }
         className="space-y-6"
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="glass rounded-lg p-4">
             <label className="mb-2 block text-sm text-muted-foreground">Cover Image</label>
             {coverPreview && (
@@ -55,7 +56,7 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
           </div>
 
           <div className="glass rounded-lg p-4">
-            <label className="mb-2 block text-sm text-muted-foreground">Banner Image</label>
+            <label className="mb-2 block text-sm text-muted-foreground">Banner Image (Desktop)</label>
             {bannerPreview && (
               <div className="relative mb-2 h-24 w-full overflow-hidden rounded-md">
                 <Image src={bannerPreview} alt="banner" fill className="object-cover" />
@@ -74,6 +75,29 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
               }}
               className="text-sm"
             />
+          </div>
+
+          <div className="glass rounded-lg p-4">
+            <label className="mb-2 block text-sm text-muted-foreground">Banner Image (Mobile)</label>
+            {bannerMobilePreview && (
+              <div className="relative mb-2 h-32 w-full overflow-hidden rounded-md">
+                <Image src={bannerMobilePreview} alt="banner mobile" fill className="object-cover" />
+              </div>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setBannerMobilePreview(URL.createObjectURL(file));
+                startTransition(async () => {
+                  await updateMangaBannerMobile(manga.id, file);
+                });
+              }}
+              className="text-sm"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">Disarankan rasio potret/persegi, misal 4:5, biar gak kepotong di HP.</p>
           </div>
 
           <div className="glass rounded-lg p-4">

@@ -11,7 +11,11 @@ export function AdminCommentsClient({ comments, reports }: { comments: any[]; re
   const filtered = comments.filter((c) => {
     if (!query.trim()) return true;
     const q = query.toLowerCase();
-    return c.content?.toLowerCase().includes(q) || c.author?.username?.toLowerCase().includes(q);
+    return (
+      c.content?.toLowerCase().includes(q) ||
+      c.author?.username?.toLowerCase().includes(q) ||
+      c.author?.display_name?.toLowerCase().includes(q)
+    );
   });
 
   const jumpTo = (commentId: string) => {
@@ -38,7 +42,7 @@ export function AdminCommentsClient({ comments, reports }: { comments: any[]; re
                 className="glass block w-full rounded-lg p-3 text-left transition hover:bg-muted"
               >
                 <p className="text-sm">
-                  <span className="font-medium">{r.comment?.author?.username}: </span>
+                  <span className="font-medium">{r.comment?.author?.display_name ?? r.comment?.author?.username}: </span>
                   {r.comment?.content ?? "(komentar sudah dihapus)"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">Alasan: {r.reason} · klik untuk lihat komentar</p>

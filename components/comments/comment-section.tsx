@@ -292,8 +292,20 @@ function CommentItem({
     }
   };
 
+  const [highlighted, setHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === `#comment-${comment.id}`) {
+      const el = document.getElementById(`comment-${comment.id}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setHighlighted(true);
+      const timeout = setTimeout(() => setHighlighted(false), 2500);
+      return () => clearTimeout(timeout);
+    }
+  }, [comment.id]);
+
   return (
-    <div className="glass rounded-lg p-4">
+    <div id={`comment-${comment.id}`} className={`glass rounded-lg p-4 transition ${highlighted ? "ring-2 ring-primary" : ""}`}>
       <div className="flex items-center justify-between">
         <Link href={`/profile/${comment.author?.username}`} className="flex items-center gap-2">
           {comment.author?.avatar_url ? (
@@ -470,8 +482,20 @@ function ReplyItem({
     });
   };
 
+  const [highlighted, setHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === `#comment-${reply.id}`) {
+      const el = document.getElementById(`comment-${reply.id}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setHighlighted(true);
+      const timeout = setTimeout(() => setHighlighted(false), 2500);
+      return () => clearTimeout(timeout);
+    }
+  }, [reply.id]);
+
   return (
-    <div>
+    <div id={`comment-${reply.id}`} className={`rounded-lg transition ${highlighted ? "ring-2 ring-primary" : ""}`}>
       <div className="flex items-center justify-between">
         <Link href={`/profile/${reply.author?.username}`} className="flex items-center gap-2">
           {reply.author?.avatar_url ? (

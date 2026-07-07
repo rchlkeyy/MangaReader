@@ -1,38 +1,56 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowUpDown, Eye, Copy, Check } from "lucide-react";
+import { Search, ArrowUpDown, Eye, Share2, Check, Heart } from "lucide-react";
 import type { Chapter } from "@/types/database";
 import { differenceInHours } from "date-fns";
+import { getReadChapterIds } from "@/actions/chapters";
 
 const PAGE_SIZE = 20;
+type SortMode = "asc" | "desc" | "popular";
+
+const SORT_LABEL: Record<SortMode, string> = {
+  desc: "Terbaru",
+  asc: "Terlama",
+  popular: "Terpopuler",
+};
+
+const NEXT_SORT: Record<SortMode, SortMode> = {
+  desc: "asc",
+  asc: "popular",
+  popular: "desc",
+};
 
 export function ChapterListClient({ initialChapters }: { initialChapters: Chapter[] }) {
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<"asc" | "desc">("desc");
+  const [sort, setSort] = useState<SortMode>("desc");
   const [page, setPage] = useState(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    getReadChapterIds(initialChapters.map((c) => c.id)).then((ids) => setReadIds(new Set(ids)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filtered = useMemo(() => {
     let list = initialChapters.filter((c) => {
       if (!query) return true;
       const q = query.toLowerCase();
-      return (
-        c.title?.toLowerCase().includes(q) ||
-        c.chapter_number.toString().includes(q)
-      );
+      return c.title?.toLowerCase().includes(q) || c.chapter_number.toString().includes(q);
     });
-    list = [...list].sort((a, b) =>
-      sort === "asc" ? a.chapter_number - b.chapter_number : b.chapter_number - a.chapter_number
-    );
+    list = [...list].sort((a, b) => {
+      if (sort === "popular") return (b.like_count ?? 0) - (a.like_count ?? 0);
+      return sort === "asc" ? a.chapter_number - b.chapter_number : b.chapter_number - a.chapter_number;
+    });
     return list;
   }, [initialChapters, query, sort]);
 
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
 
-  const copyLink = async (chapterId: string, chapterNumber: number) => {
+  const shareChapter = async (chapterId: string, chapterNumber: number) => {
     const url = `${location.origin}/chapter/${chapterNumber}`;
     await navigator.clipboard.writeText(url);
     setCopiedId(chapterId);
@@ -55,16 +73,17 @@ export function ChapterListClient({ initialChapters }: { initialChapters: Chapte
           />
         </div>
         <button
-          onClick={() => setSort((s) => (s === "asc" ? "desc" : "asc"))}
+          onClick={() => setSort((s) => NEXT_SORT[s])}
           className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm"
         >
-          <ArrowUpDown size={14} /> {sort === "asc" ? "Terlama" : "Terbaru"}
+          <ArrowUpDown size={14} /> {SORT_LABEL[sort]}
         </button>
       </div>
 
       <div className="space-y-2">
         {paginated.map((c) => {
-          const isNew = differenceInHours(new Date(), new Date(c.released_at)) < 48;
+          const isRecent = differenceInHours(new Date(), new Date(c.released_at)) < 48;
+          const isNew = isRecent && !readIds.has(c.id);
           return (
             <div key={c.id} className="glass flex items-center justify-between rounded-lg p-3">
               <Link href={`/chapter/${c.chapter_number}`} className="flex-1">
@@ -80,10 +99,13 @@ export function ChapterListClient({ initialChapters }: { initialChapters: Chapte
               </Link>
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
+                  <Heart size={13} /> {c.like_count ?? 0}
+                </span>
+                <span className="flex items-center gap-1">
                   <Eye size={13} /> {c.views}
                 </span>
-                <button onClick={() => copyLink(c.id, c.chapter_number)} title="Salin link">
-                  {copiedId === c.id ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+                <button onClick={() => shareChapter(c.id, c.chapter_number)} className="flex items-center gap-1" title="Bagikan (salin link)">
+                  {copiedId === c.id ? <Check size={14} className="text-green-500" /> : <Share2 size={14} />}
                 </button>
               </div>
             </div>

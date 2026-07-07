@@ -15,7 +15,7 @@ export function AdminCommentRow({ comment }: { comment: any }) {
     <div className="glass flex items-center justify-between rounded-lg p-3">
       <div>
         <p className="text-sm">
-          <span className="font-medium">{comment.author?.username}: </span>
+          <span className="font-medium">{comment.author?.display_name ?? comment.author?.username}: </span>
           {comment.content}
         </p>
       </div>

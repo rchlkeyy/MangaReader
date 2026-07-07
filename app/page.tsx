@@ -47,10 +47,25 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Hero */}
-      <section className="relative min-h-[420px] overflow-hidden sm:min-h-[480px]">
-        {manga.banner_image_url && (
+      <section className="relative overflow-hidden">
+        {(manga.banner_mobile_url ?? manga.banner_image_url) && (
           <div className="absolute inset-0 -z-10">
-            <Image src={manga.banner_image_url} alt="" fill priority className="object-cover object-center opacity-25" />
+            {manga.banner_mobile_url && (
+              <Image
+                src={manga.banner_mobile_url}
+                alt=""
+                fill
+                priority
+                className="object-cover object-center opacity-25 sm:hidden"
+              />
+            )}
+            <Image
+              src={manga.banner_image_url ?? manga.banner_mobile_url!}
+              alt=""
+              fill
+              priority
+              className={`object-cover object-center opacity-25 ${manga.banner_mobile_url ? "hidden sm:block" : ""}`}
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
           </div>
         )}

@@ -52,7 +52,7 @@ export function ProfileTabs({
           {comments.map((c) => (
             <Link
               key={c.id}
-              href={c.chapter_number ? `/chapter/${c.chapter_number}` : "#"}
+              href={c.chapter_number ? `/chapter/${c.chapter_number}#comment-${c.id}` : "#"}
               className="glass block rounded-lg p-3"
             >
               {c.chapter_number && (

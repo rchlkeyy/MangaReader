@@ -68,8 +68,8 @@ export function ReaderView({
     initialScroll,
   });
 
-  const goNextChapter = () => chapter.nextChapterNumber && router.push(`/chapter/${chapter.nextChapterNumber}`);
-  const goPrevChapter = () => chapter.prevChapterNumber && router.push(`/chapter/${chapter.prevChapterNumber}`);
+  const goNextChapter = () => { if (chapter.nextChapterNumber !== null) router.push(`/chapter/${chapter.nextChapterNumber}`); };
+  const goPrevChapter = () => { if (chapter.prevChapterNumber !== null) router.push(`/chapter/${chapter.prevChapterNumber}`); };
 
   // keyboard navigation
   useEffect(() => {
@@ -83,8 +83,8 @@ export function ReaderView({
           else reader.prevPage();
         }
       } else {
-        if (e.key === "ArrowRight" && chapter.nextChapterNumber) goNextChapter();
-        else if (e.key === "ArrowLeft" && chapter.prevChapterNumber) goPrevChapter();
+        if (e.key === "ArrowRight" && chapter.nextChapterNumber !== null) goNextChapter();
+        else if (e.key === "ArrowLeft" && chapter.prevChapterNumber !== null) goPrevChapter();
       }
       if (e.key === "f") reader.toggleFullscreen();
       else if (e.key === "h") reader.setUiHidden((v) => !v);
@@ -173,6 +173,15 @@ export function ReaderView({
         </div>
       )}
 
+      {reader.autoScroll && (
+        <button
+          onClick={() => reader.setAutoScroll(false)}
+          className="fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-full bg-red-500 px-5 py-2.5 text-sm font-medium text-white shadow-xl"
+        >
+          <PauseCircle size={18} /> Stop Auto Scroll
+        </button>
+      )}
+
       {reader.uiHidden && (
         <button
           onClick={() => reader.setUiHidden(false)}
@@ -208,30 +217,35 @@ export function ReaderView({
           ))}
         </div>
       ) : (
-        <div className="relative flex min-h-[70vh] items-center justify-center py-4">
-          <button
-            onClick={() => (reader.currentPage <= 0 ? goPrevChapter() : reader.prevPage())}
-            className="absolute left-0 z-10 flex h-full w-1/4 items-center justify-start pl-2 opacity-0 hover:opacity-100"
-          >
-            <ChevronLeft size={32} className="rounded-full bg-black/50 p-1 text-white" />
-          </button>
-          {currentImage && (
-            <Image
-              src={currentImage.image_url}
-              alt={`Halaman ${currentImage.page_number}`}
-              width={currentImage.width ?? 800}
-              height={currentImage.height ?? 1200}
-              priority
-              className="max-h-[85vh] w-auto object-contain"
-              style={{ maxWidth: `${800 * reader.zoom}px` }}
-            />
-          )}
-          <button
+        <div className="relative mx-auto flex h-[75vh] max-w-3xl items-center justify-center py-4">
+          <div
+            role="button"
             onClick={() => (reader.currentPage >= chapter.pages.length - 1 ? goNextChapter() : reader.nextPage())}
-            className="absolute right-0 z-10 flex h-full w-1/4 items-center justify-end pr-2 opacity-0 hover:opacity-100"
+            className="group absolute left-0 top-0 z-10 flex h-full w-1/2 cursor-pointer items-center justify-start pl-2"
+            title="Klik untuk halaman berikutnya"
           >
-            <ChevronRight size={32} className="rounded-full bg-black/50 p-1 text-white" />
-          </button>
+            <ChevronRight size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
+          </div>
+          {currentImage && (
+            <div className="relative h-full w-full">
+              <Image
+                src={currentImage.image_url}
+                alt={`Halaman ${currentImage.page_number}`}
+                fill
+                priority
+                className="object-contain"
+                style={{ transform: `scale(${reader.zoom})` }}
+              />
+            </div>
+          )}
+          <div
+            role="button"
+            onClick={() => (reader.currentPage <= 0 ? goPrevChapter() : reader.prevPage())}
+            className="group absolute right-0 top-0 z-10 flex h-full w-1/2 cursor-pointer items-center justify-end pr-2"
+            title="Klik untuk halaman sebelumnya"
+          >
+            <ChevronLeft size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
+          </div>
           <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
             {reader.currentPage + 1} / {chapter.pages.length}
           </span>
@@ -242,11 +256,11 @@ export function ReaderView({
       {!reader.uiHidden && (
         <div className="glass mx-2 mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-3 sm:mx-auto">
           <button
-            disabled={!chapter.prevChapterNumber}
+            disabled={chapter.prevChapterNumber === null}
             onClick={goPrevChapter}
             className={cn(
               "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm sm:px-4",
-              chapter.prevChapterNumber ? "bg-muted hover:opacity-80" : "opacity-40"
+              chapter.prevChapterNumber !== null ? "bg-muted hover:opacity-80" : "opacity-40"
             )}
           >
             <ChevronLeft size={16} /> <span className="hidden xs:inline">Sebelumnya</span>
@@ -255,11 +269,11 @@ export function ReaderView({
             Semua Chapter
           </Link>
           <button
-            disabled={!chapter.nextChapterNumber}
+            disabled={chapter.nextChapterNumber === null}
             onClick={goNextChapter}
             className={cn(
               "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm sm:px-4",
-              chapter.nextChapterNumber
+              chapter.nextChapterNumber !== null
                 ? "bg-gradient-to-r from-primary to-accent text-black hover:opacity-90"
                 : "opacity-40"
             )}

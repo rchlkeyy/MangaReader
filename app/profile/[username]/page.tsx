@@ -71,7 +71,7 @@ export default async function ProfilePage({
                 </span>
               )}
             </h1>
-            <p className="text-sm text-muted-foreground">@{profile.username}</p>
+            {!profile.display_name && <p className="text-sm text-muted-foreground">@{profile.username}</p>}
             {profile.bio && <p className="mt-2 text-sm">{profile.bio}</p>}
 
             <div className="mt-3 flex flex-wrap justify-center gap-4 text-sm text-muted-foreground sm:justify-start">

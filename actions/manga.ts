@@ -74,3 +74,24 @@ export async function updateMangaBanner(mangaId: string, file: File) {
   if (error) throw new Error(error.message);
   revalidatePath("/");
 }
+
+export async function updateMangaBannerMobile(mangaId: string, file: File) {
+  const supabase = await requireAdmin();
+  const admin = createAdminClient();
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "webp";
+  const path = `${mangaId}-mobile.${ext}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const { error: upErr } = await admin.storage.from("banners").upload(path, buffer, {
+    contentType: file.type,
+    upsert: true,
+  });
+  if (upErr) throw new Error(upErr.message);
+
+  const { data } = admin.storage.from("banners").getPublicUrl(path);
+  const url = `${data.publicUrl}?v=${Date.now()}`;
+
+  const { error } = await supabase.from("manga").update({ banner_mobile_url: url }).eq("id", mangaId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+}

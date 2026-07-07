@@ -25,6 +25,7 @@ export interface Manga {
   description: string | null;
   cover_image_url: string | null;
   banner_image_url: string | null;
+  banner_mobile_url: string | null;
   loading_icon_url: string | null;
   release_date: string | null;
   average_rating: number;
@@ -52,6 +53,7 @@ export interface Chapter {
   title: string | null;
   is_published: boolean;
   views: number;
+  like_count: number;
   created_by: string | null;
   released_at: string;
   created_at: string;
