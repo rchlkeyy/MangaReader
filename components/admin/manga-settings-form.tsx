@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Image from "next/image";
 import { updateMangaInfo, updateMangaCover, updateMangaBanner, updateMangaBannerMobile } from "@/actions/manga";
-import { uploadLoadingIcon, addMangaLink, deleteMangaLink } from "@/actions/manga-links";
+import { uploadLoadingIcon, uploadFavicon, addMangaLink, deleteMangaLink } from "@/actions/manga-links";
 import type { Manga, MangaLink } from "@/types/database";
 import { CheckCircle2, Trash2, Plus } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
@@ -15,6 +15,7 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
   const [bannerPreview, setBannerPreview] = useState(manga.banner_image_url);
   const [bannerMobilePreview, setBannerMobilePreview] = useState(manga.banner_mobile_url);
   const [iconPreview, setIconPreview] = useState(manga.loading_icon_url);
+  const [faviconPreview, setFaviconPreview] = useState(manga.favicon_url);
   const [linkList, setLinkList] = useState(links);
   const [newLabel, setNewLabel] = useState("");
   const [newUrl, setNewUrl] = useState("");
@@ -32,7 +33,7 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
         }
         className="space-y-6"
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="glass rounded-lg p-4">
             <label className="mb-2 block text-sm text-muted-foreground">Cover Image</label>
             {coverPreview && (
@@ -120,6 +121,31 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
             />
             <p className="mt-1 text-xs text-muted-foreground">Muncul kecil di pojok saat halaman loading.</p>
           </div>
+
+          <div className="glass rounded-lg p-4">
+            <label className="mb-2 block text-sm text-muted-foreground">Favicon (icon tab browser & Google)</label>
+            <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-md border border-dashed border-border overflow-hidden">
+              {faviconPreview ? (
+                <img src={faviconPreview} alt="favicon" className="h-8 w-8 object-contain" />
+              ) : (
+                <span className="text-xs text-muted-foreground">Belum ada</span>
+              )}
+            </div>
+            <input
+              type="file"
+              accept="image/png,image/x-icon,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setFaviconPreview(URL.createObjectURL(file));
+                startTransition(async () => {
+                  await uploadFavicon(manga.id, file);
+                });
+              }}
+              className="text-sm"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">Idealnya persegi (misal 512x512px), format PNG.</p>
+          </div>
         </div>
 
         <div className="glass grid gap-4 rounded-lg p-4 sm:grid-cols-2">
@@ -130,6 +156,11 @@ export function MangaSettingsForm({ manga, links }: { manga: Manga; links: Manga
           <div>
             <label className="mb-1 block text-sm text-muted-foreground">Judul Alternatif</label>
             <input name="alternativeTitle" defaultValue={manga.alternative_title ?? ""} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-sm text-muted-foreground">Judul untuk Google (SEO Title)</label>
+            <input name="seoTitle" defaultValue={manga.seo_title ?? ""} placeholder={`${manga.title} Sub Indo`} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
+            <p className="mt-1 text-xs text-muted-foreground">Kosongkan buat pakai Judul biasa. Ini yang muncul di hasil pencarian Google.</p>
           </div>
           <div>
             <label className="mb-1 block text-sm text-muted-foreground">Author</label>

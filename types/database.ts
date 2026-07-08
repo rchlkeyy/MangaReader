@@ -17,6 +17,7 @@ export interface Profile {
 export interface Manga {
   id: string;
   title: string;
+  seo_title: string | null;
   alternative_title: string | null;
   author: string | null;
   artist: string | null;
@@ -27,6 +28,7 @@ export interface Manga {
   banner_image_url: string | null;
   banner_mobile_url: string | null;
   loading_icon_url: string | null;
+  favicon_url: string | null;
   release_date: string | null;
   average_rating: number;
   total_ratings: number;

@@ -11,11 +11,12 @@ import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
   const manga = await getMangaWithStats();
+  const seoTitle = manga.seo_title || manga.title;
   return {
-    title: manga.title,
+    title: { absolute: seoTitle },
     description: manga.description ?? undefined,
     openGraph: {
-      title: manga.title,
+      title: seoTitle,
       description: manga.description ?? undefined,
       images: manga.banner_image_url ? [manga.banner_image_url] : undefined,
     },

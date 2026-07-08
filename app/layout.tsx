@@ -2,28 +2,41 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { createClient } from "@/lib/supabase/server";
 
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? "MangaReader";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description: "Baca manga favoritmu dengan pengalaman membaca terbaik.",
-  manifest: "/manifest.json",
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    url: SITE_URL,
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let faviconUrl: string | null = null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("manga").select("favicon_url").single();
+    faviconUrl = data?.favicon_url ?? null;
+  } catch {
+    // biarin fallback default kalau query gagal
+  }
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: SITE_NAME,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description: "Baca manga favoritmu dengan pengalaman membaca terbaik.",
+    manifest: "/manifest.json",
+    icons: faviconUrl ? { icon: faviconUrl } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      url: SITE_URL,
+    },
+    twitter: {
+      card: "summary_large_image",
+    },
+    robots: { index: true, follow: true },
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

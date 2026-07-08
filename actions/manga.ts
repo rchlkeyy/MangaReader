@@ -29,6 +29,7 @@ export async function updateMangaInfo(mangaId: string, formData: FormData) {
     .from("manga")
     .update({
       title: formData.get("title"),
+      seo_title: formData.get("seoTitle") || null,
       alternative_title: formData.get("alternativeTitle") || null,
       author: formData.get("author") || null,
       artist: formData.get("artist") || null,

@@ -71,3 +71,27 @@ export async function uploadLoadingIcon(mangaId: string, file: File) {
   revalidatePath("/admin/manga-settings");
   return url;
 }
+
+export async function uploadFavicon(mangaId: string, file: File) {
+  const supabase = await requireAdmin();
+  const admin = createAdminClient();
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "png";
+  const path = `${mangaId}-favicon.${ext}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const { error: upErr } = await admin.storage.from("icons").upload(path, buffer, {
+    contentType: file.type,
+    upsert: true,
+  });
+  if (upErr) throw new Error(upErr.message);
+
+  const { data: pub } = admin.storage.from("icons").getPublicUrl(path);
+  const url = `${pub.publicUrl}?v=${Date.now()}`;
+
+  const { error } = await supabase.from("manga").update({ favicon_url: url }).eq("id", mangaId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/");
+  revalidatePath("/admin/manga-settings");
+  return url;
+}
