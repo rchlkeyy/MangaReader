@@ -82,6 +82,25 @@ export function CommentSection({ chapterId, mangaId }: { chapterId?: string; man
     setTotal(res.total);
   };
 
+  const applyLocalLike = (commentId: string, liked: boolean) => {
+    setComments((prev) =>
+      prev.map((c) => {
+        if (c.id === commentId) {
+          return { ...c, liked_by_me: liked, like_count: c.like_count + (liked ? 1 : -1) };
+        }
+        if (c.replies?.some((r) => r.id === commentId)) {
+          return {
+            ...c,
+            replies: c.replies.map((r) =>
+              r.id === commentId ? { ...r, liked_by_me: liked, like_count: r.like_count + (liked ? 1 : -1) } : r
+            ),
+          };
+        }
+        return c;
+      })
+    );
+  };
+
   useEffect(() => {
     load(page, sort);
     supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id ?? null));
@@ -210,6 +229,7 @@ export function CommentSection({ chapterId, mangaId }: { chapterId?: string; man
             mangaId={mangaId}
             onChanged={() => load(page, sort)}
             onNeedsLogin={() => setNeedsLogin(true)}
+            onLikeToggled={applyLocalLike}
           />
         ))}
         {comments.length === 0 && (
@@ -246,6 +266,7 @@ function CommentItem({
   mangaId,
   onChanged,
   onNeedsLogin,
+  onLikeToggled,
 }: {
   comment: Comment;
   currentUserId: string | null;
@@ -253,6 +274,7 @@ function CommentItem({
   mangaId?: string;
   onChanged: () => void;
   onNeedsLogin: () => void;
+  onLikeToggled: (commentId: string, liked: boolean) => void;
 }) {
   const [replying, setReplying] = useState(false);
   const [replyText, setReplyText] = useState("");
@@ -350,7 +372,14 @@ function CommentItem({
       )}
 
       <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
-        <button disabled={pending} onClick={() => run(async () => { await toggleLikeComment(comment.id); onChanged(); })} className="flex items-center gap-1">
+        <button
+          onClick={() => {
+            const next = !comment.liked_by_me;
+            onLikeToggled(comment.id, next);
+            toggleLikeComment(comment.id).catch(() => onLikeToggled(comment.id, !next));
+          }}
+          className="flex items-center gap-1 active:scale-95"
+        >
           <Heart size={14} className={comment.liked_by_me ? "fill-red-500 text-red-500" : ""} />
           {comment.like_count}
         </button>
@@ -438,7 +467,7 @@ function CommentItem({
       {comment.replies && comment.replies.length > 0 && (
         <div className="mt-3 space-y-3 border-l border-border pl-4">
           {comment.replies.map((r) => (
-            <ReplyItem key={r.id} reply={r} currentUserId={currentUserId} onChanged={onChanged} onNeedsLogin={onNeedsLogin} />
+            <ReplyItem key={r.id} reply={r} currentUserId={currentUserId} onChanged={onChanged} onNeedsLogin={onNeedsLogin} onLikeToggled={onLikeToggled} />
           ))}
         </div>
       )}
@@ -451,11 +480,13 @@ function ReplyItem({
   currentUserId,
   onChanged,
   onNeedsLogin,
+  onLikeToggled,
 }: {
   reply: Comment;
   currentUserId: string | null;
   onChanged: () => void;
   onNeedsLogin: () => void;
+  onLikeToggled: (commentId: string, liked: boolean) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(reply.content);
@@ -540,7 +571,14 @@ function ReplyItem({
       )}
 
       <div className="mt-1 flex items-center gap-4 text-xs text-muted-foreground">
-        <button disabled={pending} onClick={() => run(async () => { await toggleLikeComment(reply.id); onChanged(); })} className="flex items-center gap-1">
+        <button
+          onClick={() => {
+            const next = !reply.liked_by_me;
+            onLikeToggled(reply.id, next);
+            toggleLikeComment(reply.id).catch(() => onLikeToggled(reply.id, !next));
+          }}
+          className="flex items-center gap-1 active:scale-95"
+        >
           <Heart size={13} className={reply.liked_by_me ? "fill-red-500 text-red-500" : ""} />
           {reply.like_count}
         </button>

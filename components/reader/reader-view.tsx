@@ -220,11 +220,11 @@ export function ReaderView({
         <div className="relative mx-auto flex h-[75vh] max-w-3xl items-center justify-center py-4">
           <div
             role="button"
-            onClick={() => (reader.currentPage >= chapter.pages.length - 1 ? goNextChapter() : reader.nextPage())}
+            onClick={() => (reader.currentPage <= 0 ? goPrevChapter() : reader.prevPage())}
             className="group absolute left-0 top-0 z-10 flex h-full w-1/2 cursor-pointer items-center justify-start pl-2"
-            title="Klik untuk halaman berikutnya"
+            title="Klik untuk halaman sebelumnya"
           >
-            <ChevronRight size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
+            <ChevronLeft size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
           </div>
           {currentImage && (
             <div className="relative h-full w-full">
@@ -240,11 +240,11 @@ export function ReaderView({
           )}
           <div
             role="button"
-            onClick={() => (reader.currentPage <= 0 ? goPrevChapter() : reader.prevPage())}
+            onClick={() => (reader.currentPage >= chapter.pages.length - 1 ? goNextChapter() : reader.nextPage())}
             className="group absolute right-0 top-0 z-10 flex h-full w-1/2 cursor-pointer items-center justify-end pr-2"
-            title="Klik untuk halaman sebelumnya"
+            title="Klik untuk halaman berikutnya"
           >
-            <ChevronLeft size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
+            <ChevronRight size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
           </div>
           <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
             {reader.currentPage + 1} / {chapter.pages.length}

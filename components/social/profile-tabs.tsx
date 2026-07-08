@@ -60,7 +60,7 @@ export function ProfileTabs({
                   Chapter {c.chapter_number}
                 </span>
               )}
-              <p className="text-sm text-muted-foreground line-clamp-2">{c.content}</p>
+              <p className="text-sm text-muted-foreground line-clamp-2 break-words">{c.content}</p>
             </Link>
           ))}
           {comments.length === 0 && <p className="text-sm text-muted-foreground">Belum ada komentar.</p>}

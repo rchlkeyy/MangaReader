@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ArrowUpDown, Eye, Share2, Check, Heart } from "lucide-react";
 import type { Chapter } from "@/types/database";
-import { differenceInHours } from "date-fns";
-import { getReadChapterIds } from "@/actions/chapters";
 
 const PAGE_SIZE = 20;
 type SortMode = "asc" | "desc" | "popular";
@@ -27,12 +25,6 @@ export function ChapterListClient({ initialChapters }: { initialChapters: Chapte
   const [sort, setSort] = useState<SortMode>("desc");
   const [page, setPage] = useState(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [readIds, setReadIds] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    getReadChapterIds(initialChapters.map((c) => c.id)).then((ids) => setReadIds(new Set(ids)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const filtered = useMemo(() => {
     let list = initialChapters.filter((c) => {
@@ -81,36 +73,25 @@ export function ChapterListClient({ initialChapters }: { initialChapters: Chapte
       </div>
 
       <div className="space-y-2">
-        {paginated.map((c) => {
-          const isRecent = differenceInHours(new Date(), new Date(c.released_at)) < 48;
-          const isNew = isRecent && !readIds.has(c.id);
-          return (
-            <div key={c.id} className="glass flex items-center justify-between rounded-lg p-3">
-              <Link href={`/chapter/${c.chapter_number}`} className="flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">Chapter {c.chapter_number}</span>
-                  {isNew && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-black">
-                      NEW
-                    </span>
-                  )}
-                </div>
-                {c.title && <p className="text-sm text-muted-foreground">{c.title}</p>}
-              </Link>
-              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Heart size={13} /> {c.like_count ?? 0}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Eye size={13} /> {c.views}
-                </span>
-                <button onClick={() => shareChapter(c.id, c.chapter_number)} className="flex items-center gap-1" title="Bagikan (salin link)">
-                  {copiedId === c.id ? <Check size={14} className="text-green-500" /> : <Share2 size={14} />}
-                </button>
-              </div>
+        {paginated.map((c) => (
+          <div key={c.id} className="glass flex items-center justify-between rounded-lg p-3">
+            <Link href={`/chapter/${c.chapter_number}`} className="flex-1">
+              <span className="font-medium">Chapter {c.chapter_number}</span>
+              {c.title && <p className="text-sm text-muted-foreground">{c.title}</p>}
+            </Link>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Heart size={13} /> {c.like_count ?? 0}
+              </span>
+              <span className="flex items-center gap-1">
+                <Eye size={13} /> {c.views}
+              </span>
+              <button onClick={() => shareChapter(c.id, c.chapter_number)} className="flex items-center gap-1" title="Bagikan (salin link)">
+                {copiedId === c.id ? <Check size={14} className="text-green-500" /> : <Share2 size={14} />}
+              </button>
             </div>
-          );
-        })}
+          </div>
+        ))}
         {paginated.length === 0 && (
           <p className="text-sm text-muted-foreground">Tidak ada chapter yang cocok.</p>
         )}
