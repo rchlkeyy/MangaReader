@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { rateManga, getMyRating, getRatingDistribution } from "@/actions/ratings";
 
@@ -16,19 +16,42 @@ export function RatingWidget({
   const [myRating, setMyRating] = useState<number | null>(null);
   const [hover, setHover] = useState(0);
   const [distribution, setDistribution] = useState<{ star: number; count: number }[]>([]);
-  const [pending, startTransition] = useTransition();
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     getMyRating(mangaId).then(setMyRating);
     getRatingDistribution(mangaId).then(setDistribution);
   }, [mangaId]);
 
-  const handleRate = (score: number) => {
-    startTransition(async () => {
-      await rateManga(mangaId, score);
-      setMyRating(score);
-      setDistribution(await getRatingDistribution(mangaId));
+  const handleRate = async (score: number) => {
+    if (busy) return;
+    setBusy(true);
+
+    // optimistic: bintang & distribusi langsung berubah di layar
+    const prevRating = myRating;
+    const prevDistribution = distribution;
+    setMyRating(score);
+    setDistribution((prev) => {
+      const next = prev.map((d) => ({ ...d }));
+      const newStar = next.find((d) => d.star === score);
+      if (newStar) newStar.count += 1;
+      if (prevRating) {
+        const oldStar = next.find((d) => d.star === prevRating);
+        if (oldStar) oldStar.count = Math.max(0, oldStar.count - 1);
+      }
+      return next;
     });
+
+    try {
+      await rateManga(mangaId, score);
+      setDistribution(await getRatingDistribution(mangaId));
+    } catch (err) {
+      setMyRating(prevRating);
+      setDistribution(prevDistribution);
+      alert(err instanceof Error ? err.message : "Gagal memberi rating");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const maxCount = Math.max(1, ...distribution.map((d) => d.count));
@@ -39,11 +62,10 @@ export function RatingWidget({
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
-            disabled={pending}
             onMouseEnter={() => setHover(star)}
             onMouseLeave={() => setHover(0)}
             onClick={() => handleRate(star)}
-            className="transition disabled:opacity-50"
+            className="transition active:scale-95"
           >
             <Star
               size={22}
@@ -69,7 +91,7 @@ export function RatingWidget({
               <span className="w-3">{d.star}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all"
                   style={{ width: `${(d.count / maxCount) * 100}%` }}
                 />
               </div>

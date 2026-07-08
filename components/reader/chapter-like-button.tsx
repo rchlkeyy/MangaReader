@@ -7,35 +7,42 @@ import { toggleChapterLike, getChapterLikeState } from "@/actions/chapter-likes"
 export function ChapterLikeButton({ chapterId }: { chapterId: string }) {
   const [liked, setLiked] = useState(false);
   const [count, setCount] = useState(0);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     getChapterLikeState(chapterId).then((res) => {
       setLiked(res.likedByMe);
       setCount(res.count);
+      setIsLoggedIn(res.isLoggedIn);
     });
   }, [chapterId]);
 
   const handleClick = async () => {
     if (busy) return;
-    setBusy(true);
 
-    // optimistic update — langsung berubah di layar tanpa nunggu server
+    // belum login: langsung kasih tau, jangan sok-sokan optimistic (biar gak "flicker berulang")
+    if (isLoggedIn === false) {
+      alert("Kamu harus login dulu untuk menyukai chapter ini");
+      return;
+    }
+
+    setBusy(true);
     const prevLiked = liked;
     const prevCount = count;
     setLiked(!prevLiked);
     setCount(prevLiked ? Math.max(0, prevCount - 1) : prevCount + 1);
 
     try {
-      const res = await toggleChapterLike(chapterId);
-      setLiked(res.liked);
+      await toggleChapterLike(chapterId);
+      // sinkronkan ulang dari server biar akurat (jaga-jaga ada like dari user lain barengan)
+      const fresh = await getChapterLikeState(chapterId);
+      setLiked(fresh.likedByMe);
+      setCount(fresh.count);
     } catch (err) {
-      // rollback kalau gagal
       setLiked(prevLiked);
       setCount(prevCount);
-      if (err instanceof Error && err.message.toLowerCase().includes("login")) {
-        alert("Kamu harus login dulu untuk menyukai chapter ini");
-      }
+      alert(err instanceof Error ? err.message : "Gagal menyukai chapter ini");
     } finally {
       setBusy(false);
     }

@@ -8,19 +8,24 @@ export async function toggleChapterLike(chapterId: string) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Kamu harus login untuk menyukai chapter ini");
 
-  const { data: existing } = await supabase
+  const { data: existing, error: checkErr } = await supabase
     .from("chapter_likes")
     .select("id")
     .eq("chapter_id", chapterId)
     .eq("user_id", user.id)
     .maybeSingle();
+  if (checkErr) throw new Error(checkErr.message);
 
   if (existing) {
-    await supabase.from("chapter_likes").delete().eq("id", existing.id);
+    const { error } = await supabase.from("chapter_likes").delete().eq("id", existing.id);
+    if (error) throw new Error(error.message);
     revalidatePath("/chapter/[number]", "page");
     return { liked: false };
   } else {
-    await supabase.from("chapter_likes").insert({ chapter_id: chapterId, user_id: user.id });
+    const { error } = await supabase
+      .from("chapter_likes")
+      .insert({ chapter_id: chapterId, user_id: user.id });
+    if (error) throw new Error(error.message);
     revalidatePath("/chapter/[number]", "page");
     return { liked: true };
   }
@@ -46,5 +51,5 @@ export async function getChapterLikeState(chapterId: string) {
     likedByMe = !!data;
   }
 
-  return { count: count ?? 0, likedByMe };
+  return { count: count ?? 0, likedByMe, isLoggedIn: !!user };
 }
