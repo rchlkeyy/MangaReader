@@ -36,13 +36,16 @@ export async function createChapter(formData: FormData) {
 
   const { data, error } = await supabase
     .from("chapters")
-    .insert({
-      manga_id: parsed.mangaId,
-      chapter_number: parsed.chapterNumber,
-      title: parsed.title ?? null,
-      is_published: false,
-      created_by: userId,
-    })
+    .upsert(
+      {
+        manga_id: parsed.mangaId,
+        chapter_number: parsed.chapterNumber,
+        title: parsed.title ?? null,
+        is_published: false,
+        created_by: userId,
+      },
+      { onConflict: "manga_id,chapter_number" }
+    )
     .select()
     .single();
 

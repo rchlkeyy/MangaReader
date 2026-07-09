@@ -33,8 +33,16 @@ export function AdminChapterRow({ chapter }: { chapter: Chapter }) {
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                await updateChapter(chapter.id, { chapterNumber: parseFloat(number), title });
-                setEditing(false);
+                try {
+                  await updateChapter(chapter.id, { chapterNumber: parseFloat(number), title });
+                  setEditing(false);
+                } catch (err) {
+                  alert(
+                    err instanceof Error && err.message.includes("duplicate")
+                      ? `Chapter nomor ${number} sudah dipakai chapter lain.`
+                      : "Gagal menyimpan perubahan."
+                  );
+                }
               })
             }
           >
