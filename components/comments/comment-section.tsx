@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import EmojiPicker from "emoji-picker-react";
 import { createClient } from "@/lib/supabase/client";
 import { GifPicker } from "@/components/comments/gif-picker";
+import { uploadCommentImageDirect } from "@/lib/utils/direct-upload";
 import {
   postComment,
   editComment,
@@ -15,7 +16,6 @@ import {
   toggleLikeComment,
   reportComment,
   getComments,
-  uploadCommentImage,
 } from "@/actions/comments";
 import type { Comment } from "@/types/database";
 import {
@@ -136,11 +136,15 @@ export function CommentSection({ chapterId, mangaId }: { chapterId?: string; man
   };
 
   const handleImageUpload = async (file: File, setter: (v: (c: string) => string) => void) => {
+    if (!currentUserId) {
+      setNeedsLogin(true);
+      return;
+    }
     try {
-      const url = await uploadCommentImage(file);
+      const url = await uploadCommentImageDirect(currentUserId, file);
       setter((c) => `${c}${c ? "\n" : ""}![gambar](${url})`);
     } catch (err) {
-      if (isAuthError(err)) setNeedsLogin(true);
+      alert(err instanceof Error ? err.message : "Gagal upload gambar");
     }
   };
 
@@ -306,11 +310,15 @@ function CommentItem({
   };
 
   const handleReplyImageUpload = async (file: File) => {
+    if (!currentUserId) {
+      onNeedsLogin();
+      return;
+    }
     try {
-      const url = await uploadCommentImage(file);
+      const url = await uploadCommentImageDirect(currentUserId, file);
       setReplyText((c) => `${c}${c ? "\n" : ""}![gambar](${url})`);
     } catch (err) {
-      if (isAuthError(err)) onNeedsLogin();
+      alert(err instanceof Error ? err.message : "Gagal upload gambar");
     }
   };
 

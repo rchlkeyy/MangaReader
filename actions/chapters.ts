@@ -34,25 +34,88 @@ export async function createChapter(formData: FormData) {
     title: formData.get("title") || undefined,
   });
 
+  // bersihin sisa chapter draft/gagal dengan nomor yang sama sebelum bikin baru,
+  // biar retry upload gak pernah bentrok unique constraint lagi
+  await supabase
+    .from("chapters")
+    .delete()
+    .eq("manga_id", parsed.mangaId)
+    .eq("chapter_number", parsed.chapterNumber)
+    .eq("is_published", false);
+
   const { data, error } = await supabase
     .from("chapters")
-    .upsert(
-      {
-        manga_id: parsed.mangaId,
-        chapter_number: parsed.chapterNumber,
-        title: parsed.title ?? null,
-        is_published: false,
-        created_by: userId,
-      },
-      { onConflict: "manga_id,chapter_number" }
-    )
+    .insert({
+      manga_id: parsed.mangaId,
+      chapter_number: parsed.chapterNumber,
+      title: parsed.title ?? null,
+      is_published: false,
+      created_by: userId,
+    })
     .select()
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (error.message.includes("duplicate")) {
+      throw new Error(
+        `Chapter ${parsed.chapterNumber} sudah ada dan sudah dipublikasikan. Hapus dulu chapter lama itu di Kelola Chapter kalau mau upload ulang.`
+      );
+    }
+    throw new Error(error.message);
+  }
 
   revalidatePath("/admin/chapters");
   return data;
+}
+
+export async function savePageRecords(
+  chapterId: string,
+  pages: { page_number: number; image_url: string }[]
+) {
+  const { supabase } = await requireAdmin();
+
+  // wipe dulu record lama punya chapter ini, insert yang baru (replace penuh)
+  await supabase.from("pages").delete().eq("chapter_id", chapterId);
+
+  const { error } = await supabase.from("pages").insert(
+    pages.map((p) => ({
+      chapter_id: chapterId,
+      page_number: p.page_number,
+      image_url: p.image_url,
+    }))
+  );
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/chapters");
+  revalidatePath("/chapter/[number]", "page");
+}
+
+export async function appendPageRecords(
+  chapterId: string,
+  pages: { page_number: number; image_url: string }[]
+) {
+  const { supabase } = await requireAdmin();
+
+  const { error } = await supabase.from("pages").insert(
+    pages.map((p) => ({
+      chapter_id: chapterId,
+      page_number: p.page_number,
+      image_url: p.image_url,
+    }))
+  );
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/chapters");
+  revalidatePath("/chapter/[number]", "page");
+}
+
+export async function saveSinglePageImage(pageId: string, imageUrl: string) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("pages").update({ image_url: imageUrl }).eq("id", pageId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/chapters");
+  revalidatePath("/chapter/[number]", "page");
 }
 
 export async function uploadChapterPages(chapterId: string, files: File[]) {

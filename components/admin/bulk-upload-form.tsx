@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import JSZip from "jszip";
-import { createChapter, uploadChapterPages, publishChapter } from "@/actions/chapters";
+import { createChapter, savePageRecords, publishChapter } from "@/actions/chapters";
+import { uploadChapterPagesDirect } from "@/lib/utils/direct-upload";
 import { UploadCloud, Loader2, CheckCircle2, XCircle } from "lucide-react";
 
 interface ChapterJob {
@@ -78,7 +79,8 @@ export function BulkUploadForm({ mangaId }: { mangaId: string }) {
         formData.set("mangaId", mangaId);
         formData.set("chapterNumber", String(job.chapterNumber));
         const chapter = await createChapter(formData);
-        await uploadChapterPages(chapter.id, files);
+        const pages = await uploadChapterPagesDirect({ mangaId, chapterNumber: job.chapterNumber, files });
+        await savePageRecords(chapter.id, pages);
         await publishChapter(chapter.id, true);
 
         setJobs((prev) =>

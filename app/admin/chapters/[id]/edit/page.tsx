@@ -24,7 +24,12 @@ export default async function EditChapterPagesPage({
       <h1 className="mb-6 text-2xl font-bold">
         Kelola Halaman — Chapter {chapter.chapter_number} {chapter.title}
       </h1>
-      <ChapterPagesManager chapterId={id} initialPages={pages ?? []} />
+      <ChapterPagesManager
+        chapterId={id}
+        mangaId={chapter.manga_id}
+        chapterNumber={Number(chapter.chapter_number)}
+        initialPages={pages ?? []}
+      />
     </div>
   );
 }

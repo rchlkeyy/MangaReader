@@ -2,7 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import { createChapter, uploadChapterPages, publishChapter } from "@/actions/chapters";
+import { createChapter, savePageRecords, publishChapter } from "@/actions/chapters";
+import { uploadChapterPagesDirect } from "@/lib/utils/direct-upload";
 import {
   UploadCloud,
   X,
@@ -87,15 +88,14 @@ export function UploadChapterForm({ mangaId }: { mangaId: string }) {
       const chapter = await createChapter(formData);
 
       setStatus("uploading");
-      setProgress(10);
+      setProgress(0);
 
-      // simulate incremental progress while the real upload runs
-      const interval = setInterval(() => {
-        setProgress((p) => (p < 90 ? p + Math.random() * 10 : p));
-      }, 400);
+      const pages = await uploadChapterPagesDirect(
+        { mangaId, chapterNumber: parseFloat(chapterNumber), files: files.map((f) => f.file) },
+        (done, total) => setProgress(Math.round((done / total) * 90))
+      );
 
-      await uploadChapterPages(chapter.id, files.map((f) => f.file));
-      clearInterval(interval);
+      await savePageRecords(chapter.id, pages);
       setProgress(100);
 
       await publishChapter(chapter.id, true);

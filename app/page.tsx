@@ -15,6 +15,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: seoTitle },
     description: manga.description ?? undefined,
+    keywords: [
+      manga.title,
+      manga.alternative_title,
+      `${manga.title} Bahasa Indonesia`,
+      `${manga.title} Sub Indo`,
+      `Baca ${manga.title} online`,
+      ...manga.genres,
+    ].filter(Boolean) as string[],
     openGraph: {
       title: seoTitle,
       description: manga.description ?? undefined,
@@ -33,6 +41,11 @@ export default async function HomePage() {
     "@context": "https://schema.org",
     "@type": "ComicSeries",
     name: manga.title,
+    alternateName: [
+      manga.alternative_title,
+      `${manga.title} Bahasa Indonesia`,
+      `${manga.title} Sub Indo`,
+    ].filter(Boolean),
     author: manga.author,
     description: manga.description,
     aggregateRating: manga.total_ratings
@@ -75,7 +88,7 @@ export default async function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 md:flex-row md:items-end">
           {manga.cover_image_url && (
             <div className="relative mx-auto h-72 w-52 shrink-0 overflow-hidden rounded-lg shadow-2xl ring-1 ring-border animate-fade-in md:mx-0">
-              <Image src={manga.cover_image_url} alt={manga.title} fill className="object-cover" />
+              <Image src={manga.cover_image_url} alt={`${manga.title} Bahasa Indonesia Sub Indo`} fill className="object-cover" />
             </div>
           )}
 
