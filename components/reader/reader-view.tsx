@@ -206,6 +206,7 @@ export function ReaderView({
                 height={page.height ?? 1200}
                 loading={idx < 2 ? "eager" : "lazy"}
                 priority={idx < 2}
+                unoptimized
                 className="w-full"
                 sizes="(max-width: 800px) 100vw, 800px"
                 onError={(e) => {
@@ -233,6 +234,7 @@ export function ReaderView({
                 alt={`Halaman ${currentImage.page_number}`}
                 fill
                 priority
+                unoptimized
                 className="object-contain"
                 style={{ transform: `scale(${reader.zoom})` }}
               />

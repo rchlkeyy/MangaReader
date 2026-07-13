@@ -119,7 +119,7 @@ export function ChapterPagesManager({
         {pages.map((page, i) => (
           <div key={page.id} className="glass rounded-lg p-2">
             <div className="relative mb-2 aspect-[2/3] overflow-hidden rounded-md bg-muted">
-              <Image src={page.image_url} alt={`Halaman ${page.page_number}`} fill className="object-cover" />
+              <Image src={page.image_url} alt={`Halaman ${page.page_number}`} fill unoptimized className="object-cover" />
               {replacingId === page.id && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                   <Spinner size={28} />
