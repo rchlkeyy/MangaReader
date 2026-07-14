@@ -1,11 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
-import { Eye, Users, MessageSquare, Star, HardDrive, Upload } from "lucide-react";
+import { Eye, Users, MessageSquare, Star, HardDrive, Upload, UserX } from "lucide-react";
 import Link from "next/link";
 
 async function getDashboardStats() {
   const supabase = await createClient();
 
-  const [{ data: manga }, { count: userCount }, { count: commentCount }, { data: recentChapters }, { data: recentComments }] =
+  const [{ data: manga }, { count: userCount }, { count: commentCount }, { data: recentChapters }, { data: recentComments }, { data: visitorStats }] =
     await Promise.all([
       supabase.from("manga").select("*").single(),
       supabase.from("profiles").select("*", { count: "exact", head: true }),
@@ -17,17 +17,18 @@ async function getDashboardStats() {
         .eq("is_deleted", false)
         .order("created_at", { ascending: false })
         .limit(5),
+      supabase.rpc("get_visitor_stats"),
     ]);
 
-  return { manga, userCount, commentCount, recentChapters, recentComments };
+  return { manga, userCount, commentCount, recentChapters, recentComments, visitorStats: visitorStats?.[0] ?? null };
 }
 
 export default async function AdminDashboardPage() {
-  const { manga, userCount, commentCount, recentChapters, recentComments } = await getDashboardStats();
+  const { manga, userCount, commentCount, recentChapters, recentComments, visitorStats } = await getDashboardStats();
 
   const stats = [
     { label: "Total Views", value: manga?.total_views.toLocaleString("id-ID") ?? 0, icon: Eye },
-    { label: "Pengguna", value: userCount ?? 0, icon: Users },
+    { label: "Pengguna Terdaftar", value: userCount ?? 0, icon: Users },
     { label: "Komentar", value: commentCount ?? 0, icon: MessageSquare },
     { label: "Rating", value: `${manga?.average_rating.toFixed(1) ?? 0} (${manga?.total_ratings ?? 0})`, icon: Star },
   ];
@@ -52,6 +53,30 @@ export default async function AdminDashboardPage() {
             <p className="text-sm text-muted-foreground">{s.label}</p>
           </div>
         ))}
+      </div>
+
+      <div className="mt-4 glass rounded-lg p-4">
+        <h2 className="mb-3 flex items-center gap-2 font-semibold">
+          <UserX size={18} className="text-primary" /> Pengunjung Belum Login
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <p className="text-2xl font-bold">{Number(visitorStats?.anonymous_unique_visitors ?? 0).toLocaleString("id-ID")}</p>
+            <p className="text-sm text-muted-foreground">Pengunjung unik (belum login)</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold">{Number(visitorStats?.anonymous_views ?? 0).toLocaleString("id-ID")}</p>
+            <p className="text-sm text-muted-foreground">Total baca (belum login)</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold">{Number(visitorStats?.logged_in_views ?? 0).toLocaleString("id-ID")}</p>
+            <p className="text-sm text-muted-foreground">Total baca (sudah login)</p>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          "Pengunjung unik" dihitung dari alamat IP berbeda — perkiraan, bukan angka pasti (satu orang bisa kehitung
+          beberapa kali kalau gonta-ganti jaringan/perangkat).
+        </p>
       </div>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
