@@ -17,6 +17,7 @@ import {
   Heart,
   Home,
   MessageCircle,
+  ImageIcon,
 } from "lucide-react";
 import type { Profile } from "@/types/database";
 
@@ -64,6 +65,7 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Beranda", icon: Home },
     { href: "/chapters", label: "Daftar Chapter", icon: BookOpen },
+    { href: "/artwork", label: "Artwork", icon: ImageIcon },
     { href: "/bookmarks", label: "Bookmark", icon: Bookmark },
     { href: "/history", label: "Riwayat", icon: History },
   ];

@@ -48,6 +48,16 @@ export interface MangaLink {
   created_at: string;
 }
 
+export interface Artwork {
+  id: string;
+  manga_id: string;
+  title: string | null;
+  description: string | null;
+  image_url: string;
+  sort_order: number;
+  created_at: string;
+}
+
 export interface Chapter {
   id: string;
   manga_id: string;

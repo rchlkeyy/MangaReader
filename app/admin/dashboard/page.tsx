@@ -113,9 +113,12 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-col gap-2">
         <Link href="/admin/manga-settings" className="text-sm text-primary">
           Edit informasi manga (cover, banner, deskripsi) →
+        </Link>
+        <Link href="/admin/artwork" className="text-sm text-primary">
+          Kelola Artwork →
         </Link>
       </div>
     </div>
