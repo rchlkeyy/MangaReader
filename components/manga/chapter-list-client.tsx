@@ -20,10 +20,16 @@ const NEXT_SORT: Record<SortMode, SortMode> = {
   popular: "desc",
 };
 
-export function ChapterListClient({ initialChapters }: { initialChapters: Chapter[] }) {
+export function ChapterListClient({
+  initialChapters,
+  initialPage = 1,
+}: {
+  initialChapters: Chapter[];
+  initialPage?: number;
+}) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("desc");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
@@ -39,8 +45,9 @@ export function ChapterListClient({ initialChapters }: { initialChapters: Chapte
     return list;
   }, [initialChapters, query, sort]);
 
-  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const shareChapter = async (chapterId: string, chapterNumber: number) => {
     const url = `${location.origin}/chapter/${chapterNumber}`;
@@ -100,13 +107,20 @@ export function ChapterListClient({ initialChapters }: { initialChapters: Chapte
       {totalPages > 1 && (
         <div className="mt-6 flex justify-center gap-2">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <button
+            <Link
               key={p}
-              onClick={() => setPage(p)}
-              className={`rounded-md px-3 py-1 text-sm ${p === page ? "bg-primary text-black" : "border border-border"}`}
+              href={p === 1 ? "/chapters" : `/chapters?page=${p}`}
+              scroll={false}
+              onClick={(e) => {
+                // tetap instan di browser, tapi href-nya asli biar bisa di-crawl Google
+                e.preventDefault();
+                setPage(p);
+                window.history.replaceState(null, "", p === 1 ? "/chapters" : `/chapters?page=${p}`);
+              }}
+              className={`rounded-md px-3 py-1 text-sm ${p === safePage ? "bg-primary text-black" : "border border-border"}`}
             >
               {p}
-            </button>
+            </Link>
           ))}
         </div>
       )}

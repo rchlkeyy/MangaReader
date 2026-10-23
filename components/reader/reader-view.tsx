@@ -257,31 +257,33 @@ export function ReaderView({
       {/* bottom nav */}
       {!reader.uiHidden && (
         <div className="glass mx-2 mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-3 sm:mx-auto">
-          <button
-            disabled={chapter.prevChapterNumber === null}
-            onClick={goPrevChapter}
-            className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm sm:px-4",
-              chapter.prevChapterNumber !== null ? "bg-muted hover:opacity-80" : "opacity-40"
-            )}
-          >
-            <ChevronLeft size={16} /> <span className="hidden xs:inline">Sebelumnya</span>
-          </button>
+          {chapter.prevChapterNumber !== null ? (
+            <Link
+              href={`/chapter/${chapter.prevChapterNumber}`}
+              className="flex items-center gap-1.5 rounded-md bg-muted px-3 py-2 text-sm hover:opacity-80 sm:px-4"
+            >
+              <ChevronLeft size={16} /> <span className="hidden xs:inline">Sebelumnya</span>
+            </Link>
+          ) : (
+            <span className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm opacity-40 sm:px-4">
+              <ChevronLeft size={16} /> <span className="hidden xs:inline">Sebelumnya</span>
+            </span>
+          )}
           <Link href="/chapters" className="text-sm text-muted-foreground">
             Semua Chapter
           </Link>
-          <button
-            disabled={chapter.nextChapterNumber === null}
-            onClick={goNextChapter}
-            className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm sm:px-4",
-              chapter.nextChapterNumber !== null
-                ? "bg-gradient-to-r from-primary to-accent text-black hover:opacity-90"
-                : "opacity-40"
-            )}
-          >
-            <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={16} />
-          </button>
+          {chapter.nextChapterNumber !== null ? (
+            <Link
+              href={`/chapter/${chapter.nextChapterNumber}`}
+              className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-primary to-accent px-3 py-2 text-sm text-black hover:opacity-90 sm:px-4"
+            >
+              <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={16} />
+            </Link>
+          ) : (
+            <span className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm opacity-40 sm:px-4">
+              <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={16} />
+            </span>
+          )}
         </div>
       )}
     </div>

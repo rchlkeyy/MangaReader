@@ -11,8 +11,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { number } = await params;
   const manga = await getMangaWithStats();
+  const name = manga.seo_title || manga.title;
   return {
-    title: `Chapter ${number} - ${manga.title}`,
+    title: `Chapter ${number} - ${name}`,
+    description: `Baca ${manga.title} chapter ${number} Bahasa Indonesia (Sub Indo) online gratis, tanpa iklan.`,
     alternates: { canonical: `/chapter/${number}` },
   };
 }
