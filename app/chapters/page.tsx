@@ -1,7 +1,7 @@
 import { getAllChapters } from "@/services/manga-service";
 import { ChapterListClient } from "@/components/manga/chapter-list-client";
 import { Burst } from "@/components/ui/burst";
-import { SparkleField } from "@/components/ui/sparkle";
+import { VfxField } from "@/components/vfx/vfx-field";
 
 export const metadata = { title: "Daftar Chapter" };
 
@@ -17,7 +17,7 @@ export default async function ChaptersPage({
 
   return (
     <div className="theme-lime relative isolate min-h-screen overflow-hidden">
-      <SparkleField />
+      <VfxField count={5} />
       <div className="mx-auto max-w-4xl px-4 py-12">
         <div className="mb-10 flex items-center justify-between gap-6">
           <h1 className="font-display text-[clamp(2.75rem,9vw,5.5rem)] font-extrabold leading-[0.9] tracking-tight">

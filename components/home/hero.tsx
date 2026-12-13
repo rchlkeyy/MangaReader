@@ -4,7 +4,7 @@ import { Eye, BookOpen } from "lucide-react";
 import { RatingPopover } from "@/components/manga/rating-popover";
 import { MangaLinkButtons } from "@/components/manga/manga-link-buttons";
 import { Burst } from "@/components/ui/burst";
-import { SparkleField } from "@/components/ui/sparkle";
+import { VfxField } from "@/components/vfx/vfx-field";
 import type { getMangaWithStats } from "@/services/manga-service";
 import type { Chapter, MangaLink } from "@/types/database";
 
@@ -24,7 +24,7 @@ export function Hero({
   return (
     <section className="relative isolate overflow-hidden border-b-[3px] border-ink">
       {banner && (
-        <div className="absolute inset-0 -z-20">
+        <div data-vfx-ignore className="absolute inset-0 -z-20">
           {manga.banner_mobile_url && (
             <Image
               src={manga.banner_mobile_url}
@@ -49,9 +49,10 @@ export function Hero({
       {/* lantai berlian, memudar ke pinggir */}
       <div
         aria-hidden="true"
+        data-vfx-ignore
         className="diamonds inset-y-0 right-0 -z-10 w-full opacity-90 md:w-[62%] [mask-image:radial-gradient(closest-side,black_35%,transparent)]"
       />
-      <SparkleField />
+      <VfxField count={5} />
 
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 md:grid-cols-[1.2fr_0.8fr] md:py-20">
         <div className="min-w-0">

@@ -13,11 +13,11 @@ import {
   UserCircle,
   ShieldCheck,
   Heart,
-  MessageCircle,
 } from "lucide-react";
 import type { Profile } from "@/types/database";
 import { cn } from "@/lib/utils/cn";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { DiscordIcon } from "@/components/ui/discord-icon";
 
 const TRAKTEER_URL = process.env.NEXT_PUBLIC_TRAKTEER_URL || "https://trakteer.id/";
 const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_URL || "https://discord.gg/";
@@ -89,7 +89,7 @@ export function Navbar() {
       )}
     >
       <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-1 min-[1200px]:flex">
           {LINKS.map((l) => (
             <Link
               key={l.href}
@@ -105,17 +105,10 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 min-[1200px]:flex">
           <ThemeToggle className={cn(pill, "h-9 w-9 !p-0")} />
-          <a
-            href={DISCORD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(pill, "h-9 w-9 justify-center !p-0")}
-            aria-label="Discord"
-            title="Discord"
-          >
-            <MessageCircle size={16} />
+          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={pill}>
+            <DiscordIcon size={16} /> Discord
           </a>
           <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer" className={pill}>
             <Heart size={14} className="fill-current" /> Support
@@ -155,7 +148,7 @@ export function Navbar() {
         </div>
 
         <button
-          className="ml-auto grid h-10 w-10 place-items-center border-2 border-current lg:hidden"
+          className="ml-auto grid h-10 w-10 place-items-center border-2 border-current min-[1200px]:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={open ? "Tutup menu" : "Buka menu"}
@@ -165,7 +158,7 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b-[3px] border-ink bg-lime px-4 pb-6 pt-2 text-black dark:border-lime dark:bg-jet dark:text-white lg:hidden animate-fade-in">
+        <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b-[3px] border-ink bg-lime px-4 pb-6 pt-2 text-black dark:border-lime dark:bg-jet dark:text-white min-[1200px]:hidden animate-fade-in">
           <div className="flex flex-col">
             {LINKS.map((l) => (
               <Link
@@ -185,7 +178,7 @@ export function Navbar() {
           <div className="mt-5 flex flex-wrap gap-2">
             <ThemeToggle withLabel className={pill} />
             <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={pill}>
-              <MessageCircle size={15} /> Discord
+              <DiscordIcon size={16} /> Discord
             </a>
             <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer" className={pill}>
               <Heart size={14} className="fill-current" /> Support

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, UserCircle } from "lucide-react";
+import { VfxField } from "@/components/vfx/vfx-field";
 import { parseCommentPreview } from "@/lib/utils/comment-preview";
 
 export function CommentsPreview({ comments }: { comments: any[] }) {
@@ -8,6 +9,7 @@ export function CommentsPreview({ comments }: { comments: any[] }) {
     <section
       className="zigzag-top halftone relative mt-6 bg-band"
     >
+      <VfxField count={2} />
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-12">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="font-display text-4xl font-extrabold leading-none tracking-tight sm:text-5xl">
@@ -15,7 +17,7 @@ export function CommentsPreview({ comments }: { comments: any[] }) {
           </h2>
           <Link
             href="/comments"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-lime px-4 py-1.5 text-sm font-bold transition hover:bg-block hover:text-blocktext"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-lime px-4 py-1.5 text-sm font-bold text-black transition hover:bg-block hover:text-blocktext"
           >
             Semua Komentar <ArrowRight size={14} />
           </Link>
@@ -48,7 +50,7 @@ export function CommentsPreview({ comments }: { comments: any[] }) {
                       )}
                     </span>
                   </div>
-                  <span className="shrink-0 bg-lime px-2 py-0.5 text-xs font-bold ring-2 ring-ink">
+                  <span className="shrink-0 bg-lime px-2 py-0.5 text-xs font-bold text-black ring-2 ring-ink">
                     Ch. {c.chapter?.chapter_number}
                   </span>
                 </div>

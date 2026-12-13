@@ -2,10 +2,13 @@ import Link from "next/link";
 import { Eye, ArrowRight } from "lucide-react";
 import type { Chapter } from "@/types/database";
 import { cn } from "@/lib/utils/cn";
+import { VfxField } from "@/components/vfx/vfx-field";
 
 export function LatestChapters({ chapters }: { chapters: Chapter[] }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-14">
+    <section className="relative isolate">
+      <VfxField count={3} />
+      <div className="mx-auto max-w-6xl px-4 py-14">
       <div className="mb-6 flex items-end justify-between gap-4">
         <h2 className="font-display text-4xl font-extrabold leading-none tracking-tight sm:text-5xl">
           Chapter Terbaru
@@ -49,6 +52,7 @@ export function LatestChapters({ chapters }: { chapters: Chapter[] }) {
             </span>
           </Link>
         ))}
+      </div>
       </div>
     </section>
   );
