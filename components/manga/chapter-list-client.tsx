@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ArrowUpDown, Eye, Share2, Check, Heart } from "lucide-react";
 import type { Chapter } from "@/types/database";
+import { cn } from "@/lib/utils/cn";
 
 const PAGE_SIZE = 20;
 type SortMode = "asc" | "desc" | "popular";
@@ -58,9 +59,10 @@ export function ChapterListClient({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <label className="relative min-w-[220px] flex-1">
+          <span className="sr-only">Cari chapter</span>
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             value={query}
             onChange={(e) => {
@@ -68,61 +70,86 @@ export function ChapterListClient({
               setPage(1);
             }}
             placeholder="Cari chapter..."
-            className="w-full rounded-md border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary"
+            className="sticker w-full py-2.5 pl-10 pr-3 text-sm font-semibold outline-none placeholder:text-ink/50 focus:bg-lime-pale"
           />
+        </label>
+        <div role="group" aria-label="Urutkan chapter" className="sticker flex">
+          {(Object.keys(SORT_LABEL) as SortMode[]).map((mode) => (
+            <button
+              key={mode}
+              onClick={() => setSort(mode)}
+              aria-pressed={sort === mode}
+              className={cn(
+                "px-4 py-2.5 text-sm font-bold transition",
+                sort === mode ? "bg-block text-blocktext" : "hover:bg-lime-pale"
+              )}
+            >
+              {SORT_LABEL[mode]}
+            </button>
+          ))}
         </div>
-        <button
-          onClick={() => setSort((s) => NEXT_SORT[s])}
-          className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm"
-        >
-          <ArrowUpDown size={14} /> {SORT_LABEL[sort]}
-        </button>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {paginated.map((c) => (
-          <div key={c.id} className="glass flex items-center justify-between rounded-lg p-3">
-            <Link href={`/chapter/${c.chapter_number}`} className="flex-1">
-              <span className="font-medium">Chapter {c.chapter_number}</span>
-              {c.title && <p className="text-sm text-muted-foreground">{c.title}</p>}
+          <div key={c.id} className="sticker sticker-press flex items-stretch">
+            <Link href={`/chapter/${c.chapter_number}`} className="flex min-w-0 flex-1 items-stretch">
+              <span className="grid min-w-[4.5rem] place-items-center border-r-[3px] border-ink bg-block px-3 font-display text-2xl font-extrabold text-blocktext">
+                {c.chapter_number}
+              </span>
+              <span className="min-w-0 flex-1 px-4 py-3">
+                <span className="block font-display text-lg font-bold leading-tight">Chapter {c.chapter_number}</span>
+                {c.title && <span className="block truncate text-sm font-medium text-ink/70">{c.title}</span>}
+              </span>
             </Link>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
+            <div className="flex items-center gap-3 pr-4 text-xs font-bold">
+              <span className="flex items-center gap-1" title="Suka">
                 <Heart size={13} /> {c.like_count ?? 0}
               </span>
-              <span className="flex items-center gap-1">
+              <span className="hidden items-center gap-1 xs:flex" title="Dibaca">
                 <Eye size={13} /> {c.views}
               </span>
-              <button onClick={() => shareChapter(c.id, c.chapter_number)} className="flex items-center gap-1" title="Bagikan (salin link)">
-                {copiedId === c.id ? <Check size={14} className="text-green-500" /> : <Share2 size={14} />}
+              <button
+                onClick={() => shareChapter(c.id, c.chapter_number)}
+                className="grid h-8 w-8 place-items-center border-2 border-ink transition hover:bg-block hover:text-blocktext"
+                title="Bagikan (salin link)"
+                aria-label={`Salin link chapter ${c.chapter_number}`}
+              >
+                {copiedId === c.id ? <Check size={14} /> : <Share2 size={14} />}
               </button>
             </div>
           </div>
         ))}
         {paginated.length === 0 && (
-          <p className="text-sm text-muted-foreground">Tidak ada chapter yang cocok.</p>
+          <p className="sticker p-5 text-sm font-semibold">
+            Tidak ada chapter yang cocok. Coba kata kunci lain.
+          </p>
         )}
       </div>
 
       {totalPages > 1 && (
-        <div className="mt-6 flex justify-center gap-2">
+        <nav aria-label="Halaman" className="mt-10 flex flex-wrap justify-center gap-2">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
             <Link
               key={p}
               href={p === 1 ? "/chapters" : `/chapters?page=${p}`}
               scroll={false}
+              aria-current={p === safePage ? "page" : undefined}
               onClick={(e) => {
                 // tetap instan di browser, tapi href-nya asli biar bisa di-crawl Google
                 e.preventDefault();
                 setPage(p);
                 window.history.replaceState(null, "", p === 1 ? "/chapters" : `/chapters?page=${p}`);
               }}
-              className={`rounded-md px-3 py-1 text-sm ${p === safePage ? "bg-primary text-black" : "border border-border"}`}
+              className={cn(
+                "grid h-10 min-w-10 place-items-center border-[3px] border-ink px-2 text-sm font-bold transition",
+                p === safePage ? "bg-block text-blocktext shadow-sticker-white" : "bg-paper hover:bg-lime-pale"
+              )}
             >
               {p}
             </Link>
           ))}
-        </div>
+        </nav>
       )}
     </div>
   );

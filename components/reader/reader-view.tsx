@@ -98,77 +98,105 @@ export function ReaderView({
 
   const currentImage = chapter.pages[reader.currentPage];
 
+  const iconBtn =
+    "grid h-9 w-9 place-items-center rounded-md text-white transition hover:bg-lime hover:text-black";
+
   return (
-    <div ref={reader.containerRef} className="relative">
+    <div ref={reader.containerRef} className="relative bg-jet">
       {/* progress bar */}
-      <div className="fixed top-0 left-0 z-50 h-1 w-full bg-muted">
-        <div
-          className="h-full bg-gradient-to-r from-primary to-accent transition-all"
-          style={{ width: `${reader.progress * 100}%` }}
-        />
+      <div className="fixed left-0 top-0 z-[70] h-1.5 w-full bg-white/10">
+        <div className="h-full bg-lime transition-all" style={{ width: `${reader.progress * 100}%` }} />
       </div>
 
       {/* top controls */}
       {!reader.uiHidden && (
-        <div className="glass sticky top-1 z-40 mx-2 flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2.5 sm:mx-auto">
-          <Link href="/chapters" className="flex items-center gap-1.5 text-sm shrink-0">
-            <List size={16} /> <span className="hidden sm:inline">Daftar Chapter</span>
-          </Link>
-          <span className="order-last w-full text-center text-xs text-muted-foreground sm:order-none sm:w-auto sm:text-sm sm:font-medium sm:text-foreground">
-            {mangaTitle} — Ch. {chapter.chapter_number}
-          </span>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={() => reader.setReadingMode((m) => (m === "vertical" ? "horizontal" : "vertical"))}
-              title="Ganti mode baca"
+        <div className="sticky top-0 z-40 border-b-[3px] border-lime bg-jet/95 text-white backdrop-blur">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-2">
+            <Link
+              href="/chapters"
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm font-bold transition hover:bg-lime hover:text-black"
             >
-              {reader.readingMode === "vertical" ? <Rows3 size={17} /> : <Columns3 size={17} />}
-            </button>
-            <button onClick={() => reader.setZoom((z) => Math.max(0.5, z - 0.1))} title="Zoom out">
-              <ZoomOut size={17} />
-            </button>
-            <button onClick={() => reader.setZoom((z) => Math.min(2, z + 0.1))} title="Zoom in">
-              <ZoomIn size={17} />
-            </button>
-            {reader.readingMode === "vertical" && (
-              <>
-                <button onClick={() => reader.setAutoScroll((v) => !v)} title="Auto scroll">
-                  {reader.autoScroll ? <PauseCircle size={17} /> : <PlayCircle size={17} />}
-                </button>
-                <div className="relative">
-                  <button onClick={() => setShowSpeedMenu((v) => !v)} title="Kecepatan auto scroll">
-                    <Gauge size={17} />
+              <List size={17} /> <span className="hidden sm:inline">Daftar Chapter</span>
+            </Link>
+
+            <div className="order-last min-w-0 basis-full text-center sm:order-none sm:basis-auto sm:flex-1">
+              <p className="truncate text-[11px] font-medium text-white/60">{mangaTitle}</p>
+              <p className="font-display text-base font-extrabold leading-tight text-lime">
+                Chapter {chapter.chapter_number}
+                {chapter.title ? <span className="font-medium text-white/70"> · {chapter.title}</span> : null}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-0.5">
+              <button
+                className={iconBtn}
+                onClick={() => reader.setReadingMode((m) => (m === "vertical" ? "horizontal" : "vertical"))}
+                title="Ganti mode baca"
+                aria-label="Ganti mode baca"
+              >
+                {reader.readingMode === "vertical" ? <Rows3 size={18} /> : <Columns3 size={18} />}
+              </button>
+              <button className={iconBtn} onClick={() => reader.setZoom((z) => Math.max(0.5, z - 0.1))} title="Zoom out" aria-label="Zoom out">
+                <ZoomOut size={18} />
+              </button>
+              <button className={iconBtn} onClick={() => reader.setZoom((z) => Math.min(2, z + 0.1))} title="Zoom in" aria-label="Zoom in">
+                <ZoomIn size={18} />
+              </button>
+              {reader.readingMode === "vertical" && (
+                <>
+                  <button
+                    className={cn(iconBtn, reader.autoScroll && "bg-lime text-black")}
+                    onClick={() => reader.setAutoScroll((v) => !v)}
+                    title="Auto scroll"
+                    aria-label="Auto scroll"
+                  >
+                    {reader.autoScroll ? <PauseCircle size={18} /> : <PlayCircle size={18} />}
                   </button>
-                  {showSpeedMenu && (
-                    <div className="glass absolute right-0 top-6 z-20 w-32 rounded-lg p-2">
-                      <p className="mb-1 text-[10px] text-muted-foreground">Kecepatan</p>
-                      {[0.5, 1, 2, 3].map((s) => (
-                        <button
-                          key={s}
-                          onClick={() => {
-                            reader.setAutoScrollSpeed(s);
-                            setShowSpeedMenu(false);
-                          }}
-                          className={cn(
-                            "block w-full rounded px-2 py-1 text-left text-xs hover:bg-muted",
-                            reader.autoScrollSpeed === s && "text-primary"
-                          )}
-                        >
-                          {s}x
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-            <button onClick={reader.toggleFullscreen} title="Fullscreen">
-              {reader.isFullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
-            </button>
-            <BookmarkButton chapterId={chapter.id} compact />
-            <button onClick={() => reader.setUiHidden(true)} title="Sembunyikan UI (tekan H untuk tampilkan lagi)">
-              <EyeOff size={17} />
-            </button>
+                  <div className="relative">
+                    <button
+                      className={iconBtn}
+                      onClick={() => setShowSpeedMenu((v) => !v)}
+                      title="Kecepatan auto scroll"
+                      aria-label="Kecepatan auto scroll"
+                    >
+                      <Gauge size={18} />
+                    </button>
+                    {showSpeedMenu && (
+                      <div className="absolute right-0 top-10 z-20 w-32 border-[3px] border-lime bg-jet p-2 shadow-sticker-lime">
+                        <p className="mb-1 text-[10px] font-bold text-white/60">Kecepatan</p>
+                        {[0.5, 1, 2, 3].map((sp) => (
+                          <button
+                            key={sp}
+                            onClick={() => {
+                              reader.setAutoScrollSpeed(sp);
+                              setShowSpeedMenu(false);
+                            }}
+                            className={cn(
+                              "block w-full px-2 py-1 text-left text-sm font-bold hover:bg-lime hover:text-black",
+                              reader.autoScrollSpeed === sp && "text-lime"
+                            )}
+                          >
+                            {sp}x
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+              <button className={iconBtn} onClick={reader.toggleFullscreen} title="Fullscreen" aria-label="Fullscreen">
+                {reader.isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+              </button>
+              <BookmarkButton chapterId={chapter.id} compact />
+              <button
+                className={iconBtn}
+                onClick={() => reader.setUiHidden(true)}
+                title="Sembunyikan UI (tekan H untuk tampilkan lagi)"
+                aria-label="Sembunyikan UI"
+              >
+                <EyeOff size={18} />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -176,7 +204,7 @@ export function ReaderView({
       {reader.autoScroll && (
         <button
           onClick={() => reader.setAutoScroll(false)}
-          className="fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-full bg-red-500 px-5 py-2.5 text-sm font-medium text-white shadow-xl"
+          className="fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 border-[3px] border-jet bg-white px-5 py-2.5 text-sm font-bold text-black shadow-sticker-lime"
         >
           <PauseCircle size={18} /> Stop Auto Scroll
         </button>
@@ -185,7 +213,7 @@ export function ReaderView({
       {reader.uiHidden && (
         <button
           onClick={() => reader.setUiHidden(false)}
-          className="fixed right-4 top-4 z-[60] flex items-center gap-1.5 rounded-full bg-card px-3 py-2 text-xs font-medium shadow-lg ring-1 ring-border"
+          className="fixed right-4 top-5 z-[60] flex items-center gap-1.5 border-[3px] border-jet bg-lime px-3 py-2 text-xs font-bold text-black shadow-sticker-white"
         >
           <Eye size={16} /> Tampilkan UI
         </button>
@@ -225,7 +253,7 @@ export function ReaderView({
             className="group absolute left-0 top-0 z-10 flex h-full w-1/2 cursor-pointer items-center justify-start pl-2"
             title="Klik untuk halaman sebelumnya"
           >
-            <ChevronLeft size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
+            <ChevronLeft size={36} className="rounded-full bg-lime p-1 text-black opacity-0 transition group-hover:opacity-100" />
           </div>
           {currentImage && (
             <div className="relative h-full w-full">
@@ -246,9 +274,9 @@ export function ReaderView({
             className="group absolute right-0 top-0 z-10 flex h-full w-1/2 cursor-pointer items-center justify-end pr-2"
             title="Klik untuk halaman berikutnya"
           >
-            <ChevronRight size={32} className="rounded-full bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100" />
+            <ChevronRight size={36} className="rounded-full bg-lime p-1 text-black opacity-0 transition group-hover:opacity-100" />
           </div>
-          <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+          <span className="absolute bottom-2 left-1/2 -translate-x-1/2 border-2 border-jet bg-lime px-3 py-0.5 text-xs font-bold text-black">
             {reader.currentPage + 1} / {chapter.pages.length}
           </span>
         </div>
@@ -256,34 +284,39 @@ export function ReaderView({
 
       {/* bottom nav */}
       {!reader.uiHidden && (
-        <div className="glass mx-2 mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-3 sm:mx-auto">
-          {chapter.prevChapterNumber !== null ? (
-            <Link
-              href={`/chapter/${chapter.prevChapterNumber}`}
-              className="flex items-center gap-1.5 rounded-md bg-muted px-3 py-2 text-sm hover:opacity-80 sm:px-4"
-            >
-              <ChevronLeft size={16} /> <span className="hidden xs:inline">Sebelumnya</span>
+        <div className="mx-auto max-w-3xl px-3 pb-8 pt-4">
+          <p className="mb-3 text-center text-xs font-semibold text-white/50">
+            Chapter {chapter.chapter_number} selesai
+          </p>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            {chapter.prevChapterNumber !== null ? (
+              <Link
+                href={`/chapter/${chapter.prevChapterNumber}`}
+                className="flex items-center justify-center gap-1.5 border-[3px] border-white/80 px-3 py-3 text-sm font-bold text-white transition hover:border-lime hover:text-lime sm:px-4"
+              >
+                <ChevronLeft size={18} /> <span className="hidden xs:inline">Sebelumnya</span>
+              </Link>
+            ) : (
+              <span className="flex items-center justify-center gap-1.5 border-[3px] border-white/15 px-3 py-3 text-sm font-bold text-white/30 sm:px-4">
+                <ChevronLeft size={18} /> <span className="hidden xs:inline">Sebelumnya</span>
+              </span>
+            )}
+            <Link href="/chapters" className="px-2 text-center text-sm font-semibold text-white/70 hover:text-lime">
+              Semua Chapter
             </Link>
-          ) : (
-            <span className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm opacity-40 sm:px-4">
-              <ChevronLeft size={16} /> <span className="hidden xs:inline">Sebelumnya</span>
-            </span>
-          )}
-          <Link href="/chapters" className="text-sm text-muted-foreground">
-            Semua Chapter
-          </Link>
-          {chapter.nextChapterNumber !== null ? (
-            <Link
-              href={`/chapter/${chapter.nextChapterNumber}`}
-              className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-primary to-accent px-3 py-2 text-sm text-black hover:opacity-90 sm:px-4"
-            >
-              <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={16} />
-            </Link>
-          ) : (
-            <span className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm opacity-40 sm:px-4">
-              <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={16} />
-            </span>
-          )}
+            {chapter.nextChapterNumber !== null ? (
+              <Link
+                href={`/chapter/${chapter.nextChapterNumber}`}
+                className="flex items-center justify-center gap-1.5 border-[3px] border-jet bg-lime px-3 py-3 font-display text-base font-extrabold text-black shadow-sticker-white transition hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:px-4"
+              >
+                <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={18} />
+              </Link>
+            ) : (
+              <span className="flex items-center justify-center gap-1.5 border-[3px] border-white/15 px-3 py-3 text-sm font-bold text-white/30 sm:px-4">
+                <span className="hidden xs:inline">Selanjutnya</span> <ChevronRight size={18} />
+              </span>
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -19,9 +19,9 @@ export function RatingPopover({
     <div className="relative inline-block">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"
+        className="flex items-center gap-1.5 border-[3px] border-ink bg-paper px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-lime-pale"
       >
-        <Star size={15} className="fill-yellow-400 text-yellow-400" />
+        <Star size={15} className="fill-ink text-ink" />
         {averageRating.toFixed(1)} ({totalRatings}) · Beri Rating
       </button>
 

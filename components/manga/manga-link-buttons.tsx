@@ -21,7 +21,7 @@ export function MangaLinkButtons({ links }: { links: MangaLink[] }) {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm transition hover:bg-muted"
+            className="flex items-center gap-1.5 rounded-full border-2 border-ink px-3.5 py-1.5 text-sm font-bold transition hover:bg-block hover:text-blocktext"
           >
             <Icon size={15} /> {link.label}
           </a>

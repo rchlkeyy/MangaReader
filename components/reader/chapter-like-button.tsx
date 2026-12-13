@@ -51,9 +51,11 @@ export function ChapterLikeButton({ chapterId }: { chapterId: string }) {
   return (
     <button
       onClick={handleClick}
-      className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm transition hover:bg-muted active:scale-95"
+      className={`flex items-center gap-2 rounded-full border-2 px-5 py-2 text-sm font-bold transition active:scale-95 ${
+        liked ? "border-lime bg-lime text-black" : "border-white/30 hover:border-lime hover:text-lime"
+      }`}
     >
-      <Heart size={16} className={liked ? "fill-red-500 text-red-500" : ""} />
+      <Heart size={16} className={liked ? "fill-ink" : ""} />
       {count} Suka
     </button>
   );

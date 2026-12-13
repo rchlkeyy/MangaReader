@@ -1,5 +1,7 @@
 import { getAllChapters } from "@/services/manga-service";
 import { ChapterListClient } from "@/components/manga/chapter-list-client";
+import { Burst } from "@/components/ui/burst";
+import { SparkleField } from "@/components/ui/sparkle";
 
 export const metadata = { title: "Daftar Chapter" };
 
@@ -11,10 +13,25 @@ export default async function ChaptersPage({
   const { page } = await searchParams;
   const initialPage = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
   const chapters = await getAllChapters({ sort: "desc" });
+  const total = chapters?.length ?? 0;
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold">Daftar Chapter</h1>
-      <ChapterListClient initialChapters={chapters ?? []} initialPage={initialPage} />
+    <div className="theme-lime relative isolate min-h-screen overflow-hidden">
+      <SparkleField />
+      <div className="mx-auto max-w-4xl px-4 py-12">
+        <div className="mb-10 flex items-center justify-between gap-6">
+          <h1 className="font-display text-[clamp(2.75rem,9vw,5.5rem)] font-extrabold leading-[0.9] tracking-tight">
+            Daftar
+            <br />
+            Chapter
+          </h1>
+          <Burst tone="ink" seed={7} className="h-28 w-28 shrink-0 rotate-6 sm:h-36 sm:w-36">
+            <span className="block font-display text-3xl font-extrabold sm:text-4xl">{total}</span>
+            <span className="block text-[10px] font-bold tracking-wide sm:text-xs">CHAPTER</span>
+          </Burst>
+        </div>
+        <ChapterListClient initialChapters={chapters ?? []} initialPage={initialPage} />
+      </div>
     </div>
   );
 }

@@ -2,35 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------
+   Token tema
+   - default  : gelap (reader, komentar, admin, form, dst.)
+   - .theme-lime : kanvas lime neon bergaya komik (beranda, daftar chapter)
+------------------------------------------------------------------ */
+/* Mode terang = tampilan lime komik (default). Mode gelap = kanvas hitam, aksen lime. */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 240 10% 4%;
+  color-scheme: light;
+  --background: 75 40% 97%;
+  --foreground: 0 0% 4%;
   --card: 0 0% 100%;
-  --border: 240 6% 90%;
-  --primary: 80 99% 62%;
-  --primary-foreground: 0 0% 6%;
-  --accent: 95 90% 48%;
-  --accent-foreground: 0 0% 6%;
-  --muted: 240 5% 96%;
-  --muted-foreground: 240 4% 46%;
-  --radius: 0.75rem;
+  --border: 0 0% 82%;
+  --primary: 0 0% 7%;
+  --primary-foreground: 77 100% 50%;
+  --accent: 0 0% 7%;
+  --accent-foreground: 77 100% 50%;
+  --muted: 75 20% 92%;
+  --muted-foreground: 0 0% 36%;
+  --radius: 0.5rem;
+
+  --ink: 10 10 10;
+  --paper: 255 255 255;
+  --block: 10 10 10;
+  --blocktext: 182 255 0;
+  --pale: 228 255 160;
+  --band: 77 194 31;
+  --diamond: 255 255 255;
+  --dots: 10 10 10;
 }
 
 .dark {
-  --background: 240 10% 6%;
+  color-scheme: dark;
+  --background: 0 0% 4%;
   --foreground: 0 0% 98%;
-  --card: 240 8% 10%;
-  --border: 240 6% 18%;
-  --primary: 80 99% 62%;
-  --primary-foreground: 0 0% 6%;
-  --accent: 95 90% 48%;
-  --accent-foreground: 0 0% 6%;
-  --muted: 240 6% 14%;
-  --muted-foreground: 240 5% 65%;
+  --card: 0 0% 8%;
+  --border: 0 0% 18%;
+  --primary: 77 100% 50%;
+  --primary-foreground: 0 0% 4%;
+  --accent: 77 100% 50%;
+  --accent-foreground: 0 0% 4%;
+  --muted: 0 0% 13%;
+  --muted-foreground: 0 0% 66%;
+
+  --ink: 244 244 240;
+  --paper: 22 22 22;
+  --block: 182 255 0;
+  --blocktext: 10 10 10;
+  --pale: 34 44 8;
+  --band: 16 24 8;
+  --diamond: 255 255 255;
+  --dots: 182 255 0;
+}
+
+/* Kanvas lime. Semua class bawaan (text-primary, border-border, glass, dll.)
+   ikut berubah di dalam wrapper ini, jadi komponen lama tetap terbaca. */
+.theme-lime {
+  --background: 77 100% 50%;
+  --foreground: 0 0% 4%;
+  --card: 0 0% 100%;
+  --border: 0 0% 4%;
+  --primary: 0 0% 4%;
+  --primary-foreground: 77 100% 50%;
+  --accent: 0 0% 4%;
+  --accent-foreground: 77 100% 50%;
+  --muted: 0 0% 100%;
+  --muted-foreground: 0 0% 14%;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.dark .theme-lime {
+  --background: 0 0% 4%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 8%;
+  --border: 0 0% 18%;
+  --primary: 77 100% 50%;
+  --primary-foreground: 0 0% 4%;
+  --accent: 77 100% 50%;
+  --accent-foreground: 0 0% 4%;
+  --muted: 0 0% 13%;
+  --muted-foreground: 0 0% 66%;
 }
 
 * {
   border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -39,11 +100,78 @@ body {
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
-.glass {
-  background: hsla(var(--card) / 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid hsla(var(--border) / 0.5);
+.dark .diamonds {
+  --diamond-a: 0.07;
+}
+
+::selection {
+  background: #b6ff00;
+  color: #0a0a0a;
+}
+
+:focus-visible {
+  outline: 3px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+
+@layer components {
+  .glass {
+    background: hsla(var(--card) / 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid hsla(var(--border) / 0.5);
+  }
+
+  /* "stiker": kartu putih, garis tinta tebal, bayangan keras tanpa blur */
+  .sticker {
+    @apply border-[3px] border-ink bg-paper text-ink shadow-sticker;
+  }
+  .sticker-press {
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .sticker-press:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 rgb(var(--ink));
+  }
+  .sticker-press:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 0 rgb(var(--ink));
+  }
+
+  /* lantai berlian putih seperti di key visual referensi (kotak catur diputar 45°) */
+  .diamonds {
+    position: absolute;
+    overflow: hidden;
+  }
+  .diamonds::before {
+    content: "";
+    position: absolute;
+    inset: -60%;
+    background: repeating-conic-gradient(rgb(var(--diamond) / var(--diamond-a, 1)) 0 25%, transparent 0 50%) 0 0 / 88px 88px;
+    transform: rotate(45deg);
+  }
+
+  /* titik halftone untuk band hijau gelap */
+  .halftone {
+    background-image: radial-gradient(rgb(var(--dots) / 0.2) 1.2px, transparent 1.6px);
+    background-size: 9px 9px;
+  }
+
+  /* tepi bergerigi di atas band berwarna */
+  .zigzag-top {
+    position: relative;
+  }
+  .zigzag-top::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -18px;
+    height: 18px;
+    background:
+      linear-gradient(135deg, rgb(var(--band)) 50%, transparent 50%) 0 0 / 36px 18px repeat-x,
+      linear-gradient(225deg, rgb(var(--band)) 50%, transparent 50%) 0 0 / 36px 18px repeat-x;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -54,6 +182,15 @@ body {
   scrollbar-width: none;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }

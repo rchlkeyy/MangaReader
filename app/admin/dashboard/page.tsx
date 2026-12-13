@@ -39,7 +39,7 @@ export default async function AdminDashboardPage() {
         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
         <Link
           href="/admin/upload"
-          className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-black"
+          className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-primary-foreground"
         >
           <Upload size={16} /> Upload Chapter
         </Link>

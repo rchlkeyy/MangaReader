@@ -57,7 +57,7 @@ export function RatingWidget({
   const maxCount = Math.max(1, ...distribution.map((d) => d.count));
 
   return (
-    <div className="glass max-w-md rounded-lg p-4">
+    <div className="sticker max-w-md p-4">
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
@@ -71,8 +71,8 @@ export function RatingWidget({
               size={22}
               className={
                 star <= (hover || myRating || 0)
-                  ? "fill-yellow-400 text-yellow-400"
-                  : "text-muted-foreground"
+                  ? "fill-ink text-ink"
+                  : "text-ink/40"
               }
             />
           </button>
@@ -89,7 +89,7 @@ export function RatingWidget({
           .map((d) => (
             <div key={d.star} className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="w-3">{d.star}</span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all"
                   style={{ width: `${(d.count / maxCount) * 100}%` }}

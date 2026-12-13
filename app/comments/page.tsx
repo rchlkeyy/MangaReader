@@ -77,7 +77,7 @@ export default async function AllCommentsPage({
             <Link
               key={p}
               href={`/comments?page=${p}`}
-              className={`rounded-md px-3 py-1 text-sm ${p === page ? "bg-primary text-black" : "border border-border"}`}
+              className={`rounded-md px-3 py-1 text-sm ${p === page ? "bg-primary text-primary-foreground" : "border border-border"}`}
             >
               {p}
             </Link>

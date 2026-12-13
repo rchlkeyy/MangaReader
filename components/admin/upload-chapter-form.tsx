@@ -225,7 +225,7 @@ export function UploadChapterForm({ mangaId }: { mangaId: string }) {
         <button
           onClick={handleUpload}
           disabled={!chapterNumber || files.length === 0 || status === "creating" || status === "uploading"}
-          className="rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-black disabled:opacity-50"
+          className="rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
           Upload & Publikasikan
         </button>

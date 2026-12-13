@@ -27,7 +27,7 @@ export default function AdminError({
       </p>
       <button
         onClick={reset}
-        className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-black"
+        className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-primary-foreground"
       >
         <RotateCcw size={15} /> Coba Lagi
       </button>

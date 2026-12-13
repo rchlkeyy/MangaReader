@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
 import {
-  BookOpen,
-  Bookmark,
-  History,
   Menu,
   X,
   LogOut,
@@ -15,17 +13,26 @@ import {
   UserCircle,
   ShieldCheck,
   Heart,
-  Home,
   MessageCircle,
-  ImageIcon,
 } from "lucide-react";
 import type { Profile } from "@/types/database";
+import { cn } from "@/lib/utils/cn";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const TRAKTEER_URL = process.env.NEXT_PUBLIC_TRAKTEER_URL || "https://trakteer.id/";
 const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_URL || "https://discord.gg/";
 
+const LINKS = [
+  { href: "/", label: "Beranda" },
+  { href: "/chapters", label: "Daftar Chapter" },
+  { href: "/artwork", label: "Artwork" },
+  { href: "/bookmarks", label: "Bookmark" },
+  { href: "/history", label: "Riwayat" },
+];
+
 export function Navbar() {
   const supabase = createClient();
+  const pathname = usePathname();
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [open, setOpen] = useState(false);
@@ -51,8 +58,14 @@ export function Navbar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);
 
+  // tutup menu mobile setiap pindah halaman
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   const isLoggedIn = !!userId;
   const displayName = profile?.display_name ?? profile?.username ?? "Akun";
+  const isReader = pathname.startsWith("/chapter/");
 
   const handleLogout = () => {
     if (confirm("Yakin mau keluar?")) {
@@ -62,102 +75,141 @@ export function Navbar() {
     }
   };
 
-  const links = [
-    { href: "/", label: "Beranda", icon: Home },
-    { href: "/chapters", label: "Daftar Chapter", icon: BookOpen },
-    { href: "/artwork", label: "Artwork", icon: ImageIcon },
-    { href: "/bookmarks", label: "Bookmark", icon: Bookmark },
-    { href: "/history", label: "Riwayat", icon: History },
-  ];
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  const pill =
+    "inline-flex items-center gap-1.5 rounded-full border-2 border-current px-3.5 py-1.5 text-sm font-bold transition hover:border-transparent hover:bg-block hover:text-blocktext";
 
   return (
-    <header className="sticky top-0 z-50 glass">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <div className="hidden items-center gap-6 md:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground">
-              <l.icon size={16} /> {l.label}
+    <header
+      className={cn(
+        "z-50 border-b-[3px] border-ink bg-lime text-black dark:border-lime dark:bg-jet dark:text-white",
+        // di halaman baca, navbar ikut tergulung supaya toolbar reader yang menempel di atas
+        isReader ? "relative" : "sticky top-0"
+      )}
+    >
+      <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+        <div className="hidden items-center gap-1 lg:flex">
+          {LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={cn(
+                "px-2.5 py-1 text-sm font-bold transition",
+                isActive(l.href) ? "bg-block text-blocktext" : "hover:underline hover:decoration-2 hover:underline-offset-4"
+              )}
+            >
+              {l.label}
             </Link>
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted">
-            <MessageCircle size={15} /> Discord
+        <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle className={cn(pill, "h-9 w-9 !p-0")} />
+          <a
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(pill, "h-9 w-9 justify-center !p-0")}
+            aria-label="Discord"
+            title="Discord"
+          >
+            <MessageCircle size={16} />
           </a>
-          <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary transition hover:bg-primary/20">
-            <Heart size={15} className="fill-primary" /> Support
+          <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer" className={pill}>
+            <Heart size={14} className="fill-current" /> Support
           </a>
           {profile?.role === "admin" && (
-            <Link href="/admin/dashboard" className="flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-sm text-primary">
-              <LayoutDashboard size={15} /> Admin
+            <Link href="/admin/dashboard" className={cn(pill, "border-transparent bg-block text-blocktext hover:bg-paper hover:text-ink")}>
+              <LayoutDashboard size={14} /> Admin
             </Link>
           )}
           {isLoggedIn ? (
             <>
-              <Link href={profile ? `/profile/${profile.username}` : "#"} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+              <Link href={profile ? `/profile/${profile.username}` : "#"} className={cn(pill, "pl-1.5")}>
                 {profile?.avatar_url ? (
-                  <div className="relative h-6 w-6 overflow-hidden rounded-full">
+                  <span className="relative h-6 w-6 overflow-hidden rounded-full border-2 border-current">
                     <Image src={profile.avatar_url} alt="" fill className="object-cover" />
-                  </div>
-                ) : (
-                  <UserCircle size={20} />
-                )}
-                {displayName}
-                {profile?.role === "admin" && (
-                  <span className="flex items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                    <ShieldCheck size={10} /> Admin
                   </span>
+                ) : (
+                  <UserCircle size={22} />
                 )}
+                <span className="max-w-[8rem] truncate">{displayName}</span>
+                {profile?.role === "admin" && <ShieldCheck size={13} aria-label="Admin" />}
               </Link>
-              <button onClick={handleLogout} className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted">
-                <LogOut size={15} /> Keluar
+              <button
+                onClick={handleLogout}
+                className={cn(pill, "h-9 w-9 justify-center !p-0")}
+                aria-label="Keluar"
+                title="Keluar"
+              >
+                <LogOut size={15} />
               </button>
             </>
           ) : (
-            <Link href="/login" className="rounded-md bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-sm font-medium text-black">
+            <Link href="/login" className="rounded-full border-2 border-transparent bg-block px-5 py-1.5 text-sm font-bold text-blocktext transition hover:bg-paper hover:text-ink">
               Masuk
             </Link>
           )}
         </div>
 
-        <button className="md:hidden" onClick={() => setOpen(!open)}>
-          {open ? <X size={22} /> : <Menu size={22} />}
+        <button
+          className="ml-auto grid h-10 w-10 place-items-center border-2 border-current lg:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-border px-4 py-3 md:hidden animate-fade-in">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm">
-              <l.icon size={16} /> {l.label}
-            </Link>
-          ))}
-          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-2 text-sm">
-            <MessageCircle size={16} /> Discord
-          </a>
-          <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-2 text-sm text-primary">
-            <Heart size={16} className="fill-primary" /> Support
-          </a>
-          {profile?.role === "admin" && (
-            <Link href="/admin/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm text-primary">
-              <LayoutDashboard size={16} /> Admin
-            </Link>
-          )}
-          {isLoggedIn ? (
-            <>
-              <Link href={profile ? `/profile/${profile.username}` : "#"} onClick={() => setOpen(false)} className="flex items-center gap-2 py-2 text-sm">
-                <UserCircle size={16} /> Profil Saya
+        <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b-[3px] border-ink bg-lime px-4 pb-6 pt-2 text-black dark:border-lime dark:bg-jet dark:text-white lg:hidden animate-fade-in">
+          <div className="flex flex-col">
+            {LINKS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={isActive(l.href) ? "page" : undefined}
+                className={cn(
+                  "-mx-2 border-b-2 border-current/20 px-2 py-3 font-display text-3xl font-extrabold leading-none",
+                  isActive(l.href) && "bg-block text-blocktext"
+                )}
+              >
+                {l.label}
               </Link>
-              <button onClick={handleLogout} className="flex items-center gap-2 py-2 text-sm">
-                <LogOut size={16} /> Keluar
-              </button>
-            </>
-          ) : (
-            <Link href="/login" onClick={() => setOpen(false)} className="block py-2 text-sm font-medium text-primary">
-              Masuk
-            </Link>
-          )}
+            ))}
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            <ThemeToggle withLabel className={pill} />
+            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={pill}>
+              <MessageCircle size={15} /> Discord
+            </a>
+            <a href={TRAKTEER_URL} target="_blank" rel="noopener noreferrer" className={pill}>
+              <Heart size={14} className="fill-current" /> Support
+            </a>
+            {profile?.role === "admin" && (
+              <Link href="/admin/dashboard" className={cn(pill, "bg-block text-blocktext")}>
+                <LayoutDashboard size={15} /> Admin
+              </Link>
+            )}
+            {isLoggedIn ? (
+              <>
+                <Link href={profile ? `/profile/${profile.username}` : "#"} className={pill}>
+                  <UserCircle size={16} /> Profil Saya
+                </Link>
+                <button onClick={handleLogout} className={pill}>
+                  <LogOut size={15} /> Keluar
+                </button>
+              </>
+            ) : (
+              <Link href="/login" className="rounded-full border-2 border-transparent bg-block px-6 py-2 text-sm font-bold text-blocktext">
+                Masuk
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </header>

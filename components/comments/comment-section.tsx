@@ -216,7 +216,7 @@ export function CommentSection({ chapterId, mangaId }: { chapterId?: string; man
           <button
             onClick={submit}
             disabled={pending || !newComment.trim()}
-            className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-sm text-black disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
           >
             <Send size={14} /> Kirim
           </button>

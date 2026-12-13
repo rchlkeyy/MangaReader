@@ -84,7 +84,7 @@ export function ProfileSettingsForm({ profile }: { profile: Profile }) {
           <button
             type="submit"
             disabled={pending}
-            className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-black disabled:opacity-50"
+            className="flex items-center gap-2 rounded-md bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             {saved && <CheckCircle2 size={16} />}
             {saved ? "Tersimpan" : "Simpan Perubahan"}
