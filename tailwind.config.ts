@@ -74,6 +74,10 @@ const config: Config = {
           "70%": { opacity: "1", transform: "translateY(4px) rotate(-2deg) scale(0.99)" },
           "100%": { opacity: "1", transform: "translateY(0) rotate(-3deg) scale(1)" },
         },
+        "pop-in": {
+          "0%": { opacity: "0", transform: "scale(0.94) translateY(8px)" },
+          "100%": { opacity: "1", transform: "scale(1) translateY(0)" },
+        },
         "burst-pop": {
           "0%": { opacity: "0", transform: "scale(0) rotate(-40deg)" },
           "70%": { opacity: "1", transform: "scale(1.15) rotate(14deg)" },
@@ -84,6 +88,7 @@ const config: Config = {
         "fade-in": "fade-in 0.4s ease-out",
         "slide-up": "slide-up 0.4s ease-out",
         "stick-in": "stick-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "pop-in": "pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
         "burst-pop": "burst-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both",
       },
     },

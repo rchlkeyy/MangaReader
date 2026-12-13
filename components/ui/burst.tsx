@@ -15,7 +15,7 @@ function burstPoints(points: number, seed: number) {
   const out: string[] = [];
   for (let i = 0; i < n; i++) {
     const outer = i % 2 === 0;
-    const r = outer ? 48 * (0.88 + rand() * 0.12) : 31 * (0.82 + rand() * 0.28);
+    const r = outer ? 48 * (0.88 + rand() * 0.12) : 34 * (0.9 + rand() * 0.2);
     const a = (Math.PI * 2 * i) / n - Math.PI / 2;
     out.push(`${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`);
   }

@@ -25,9 +25,15 @@ export default async function ChaptersPage({
             <br />
             Chapter
           </h1>
-          <Burst tone="ink" seed={7} className="h-28 w-28 shrink-0 rotate-6 sm:h-36 sm:w-36">
-            <span className="block font-display text-3xl font-extrabold sm:text-4xl">{total}</span>
-            <span className="block text-[10px] font-bold tracking-wide sm:text-xs">CHAPTER</span>
+          <Burst tone="ink" seed={7} className="h-28 w-28 shrink-0 rotate-6 sm:h-40 sm:w-40">
+            <span
+              className={`block font-display font-extrabold leading-none ${
+                total > 999 ? "text-xl sm:text-3xl" : "text-3xl sm:text-5xl"
+              }`}
+            >
+              {total}
+            </span>
+            <span className="mt-0.5 block text-[8px] font-bold leading-none sm:text-[11px]">CHAPTER</span>
           </Burst>
         </div>
         <ChapterListClient initialChapters={chapters ?? []} initialPage={initialPage} />
