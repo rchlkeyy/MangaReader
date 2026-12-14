@@ -20,11 +20,16 @@ export default async function ChaptersPage({
       <VfxField count={5} />
       <div className="mx-auto max-w-4xl px-4 py-12">
         <div className="mb-10 flex items-center justify-between gap-6">
-          <h1 className="font-display text-[clamp(2.75rem,9vw,5.5rem)] font-extrabold leading-[0.9] tracking-tight">
-            Daftar
-            <br />
-            Chapter
-          </h1>
+          <div className="min-w-0">
+            <h1 className="font-display text-[clamp(2.75rem,9vw,5.5rem)] font-extrabold leading-[0.9] tracking-tight">
+              Daftar
+              <br />
+              Chapter
+            </h1>
+            <p className="mt-3 max-w-xs text-sm font-semibold sm:text-base">
+              Pilih tiketmu, lalu masuk ke ceritanya.
+            </p>
+          </div>
           <Burst tone="ink" seed={7} className="h-28 w-28 shrink-0 rotate-6 sm:h-40 sm:w-40">
             <span
               className={`block font-display font-extrabold leading-none ${

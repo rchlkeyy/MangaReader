@@ -6,6 +6,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useReader } from "@/hooks/use-reader";
 import { getContinueReading } from "@/actions/reading";
+import { useAuthUser } from "@/hooks/use-auth-user";
+import { getLocalHistoryFor } from "@/lib/local-library";
 import {
   ChevronLeft,
   ChevronRight,
@@ -55,17 +57,37 @@ export function ReaderView({
   const [initialScroll, setInitialScroll] = useState<number | undefined>(undefined);
   const [showSpeedMenu, setShowSpeedMenu] = useState(false);
 
+  const auth = useAuthUser();
+  const [resumeChecked, setResumeChecked] = useState(false);
+
+  // lanjut dari posisi terakhir: dari database (sudah login) atau dari browser (belum login)
   useEffect(() => {
-    getContinueReading(mangaId).then((h) => {
-      if (h && h.chapter_id === chapter.id) setInitialScroll(h.scroll_position);
-    });
-  }, [mangaId, chapter.id]);
+    if (!auth.ready) return;
+    setResumeChecked(false);
+    setInitialScroll(undefined);
+    if (auth.userId) {
+      getContinueReading(mangaId)
+        .then((h) => {
+          if (h && h.chapter_id === chapter.id) setInitialScroll(h.scroll_position);
+          setResumeChecked(true);
+        })
+        .catch(() => setResumeChecked(true));
+    } else {
+      const h = getLocalHistoryFor(mangaId);
+      if (h && h.chapterId === chapter.id) setInitialScroll(h.progress);
+      setResumeChecked(true);
+    }
+  }, [mangaId, chapter.id, auth.ready, auth.userId]);
 
   const reader = useReader({
     mangaId,
     chapterId: chapter.id,
     totalPages: chapter.pages.length,
     initialScroll,
+    chapterNumber: chapter.chapter_number,
+    mangaTitle,
+    guest: auth.ready ? !auth.userId : null,
+    resumeChecked,
   });
 
   const goNextChapter = () => { if (chapter.nextChapterNumber !== null) router.push(`/chapter/${chapter.nextChapterNumber}`); };
@@ -187,7 +209,7 @@ export function ReaderView({
               <button className={iconBtn} onClick={reader.toggleFullscreen} title="Fullscreen" aria-label="Fullscreen">
                 {reader.isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
               </button>
-              <BookmarkButton chapterId={chapter.id} compact />
+              <BookmarkButton chapterId={chapter.id} chapterNumber={chapter.chapter_number} title={chapter.title} compact />
               <button
                 className={iconBtn}
                 onClick={() => reader.setUiHidden(true)}

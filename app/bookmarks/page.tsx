@@ -1,14 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
-import Link from "next/link";
-import { Eye, Bookmark as BookmarkIcon } from "lucide-react";
+import { PageShell } from "@/components/layout/page-shell";
+import { BookmarkShelf } from "@/components/manga/bookmark-shelf";
+import { GuestBookmarks } from "@/components/library/guest-bookmarks";
 
 export const metadata = { title: "Bookmark" };
 
 export default async function BookmarksPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?redirect=/bookmarks");
+  // belum login: tampilkan bookmark yang tersimpan di browser (tidak perlu login)
+  if (!user) return <GuestBookmarks />;
 
   const { data: bookmarks } = await supabase
     .from("bookmarks")
@@ -16,35 +17,22 @@ export default async function BookmarksPage() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
+  const items = (bookmarks ?? []).map((b: any) => ({
+    id: b.id as string,
+    chapterNumber: b.chapter.chapter_number as number,
+    title: (b.chapter.title ?? null) as string | null,
+    views: (b.chapter.views ?? 0) as number,
+  }));
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold">Chapter yang Dibookmark</h1>
-      {bookmarks?.length ? (
-        <div className="space-y-2">
-          {bookmarks.map((b: any) => (
-            <Link
-              key={b.id}
-              href={`/chapter/${b.chapter.chapter_number}`}
-              className="glass flex items-center justify-between rounded-lg p-4"
-            >
-              <div className="flex items-center gap-3">
-                <BookmarkIcon size={16} className="fill-primary text-primary" />
-                <div>
-                  <p className="font-medium">Chapter {b.chapter.chapter_number}</p>
-                  {b.chapter.title && <p className="text-sm text-muted-foreground">{b.chapter.title}</p>}
-                </div>
-              </div>
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Eye size={13} /> {b.chapter.views}
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Belum ada chapter yang dibookmark. Buka halaman baca chapter dan klik ikon bookmark di kontrol atas.
-        </p>
-      )}
-    </div>
+    <PageShell
+      title="Bookmark"
+      subtitle="Kaset favoritmu, siap diputar lagi kapan saja."
+      count={items.length}
+      countLabel="KASET"
+      seed={13}
+    >
+      <BookmarkShelf items={items} />
+    </PageShell>
   );
 }

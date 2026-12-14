@@ -3,33 +3,7 @@ import { Eye, ArrowRight } from "lucide-react";
 import type { Chapter } from "@/types/database";
 import { cn } from "@/lib/utils/cn";
 import { VfxField } from "@/components/vfx/vfx-field";
-
-/** Piringan hitam: berputar saat kartu di-hover (yang terbaru selalu berputar = "now playing"). */
-function Vinyl({ number, playing }: { number: number | string; playing: boolean }) {
-  return (
-    <span aria-hidden="true" className="relative block h-[5.5rem] w-[5.5rem] shrink-0 sm:h-24 sm:w-24">
-      <span className="relative block h-full w-full overflow-hidden rounded-full">
-        <span
-          className={cn(
-            "vinyl-disc vinyl-spin absolute inset-0 rounded-full border-[3px]",
-            playing ? "is-playing border-lime" : "border-ink"
-          )}
-        >
-          {/* label tengah */}
-          <span className="absolute left-1/2 top-1/2 grid h-[44%] w-[44%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-jet bg-lime">
-            <span className="h-[18%] w-[18%] rounded-full border border-jet bg-paper" />
-          </span>
-        </span>
-        {/* kilau cahaya yang diam (tidak ikut berputar) */}
-        <span className="pointer-events-none absolute inset-0 rounded-full [background:radial-gradient(ellipse_at_28%_22%,rgba(255,255,255,0.28),transparent_46%)]" />
-      </span>
-      {/* stiker nomor di pojok, tidak ikut berputar supaya tetap terbaca */}
-      <span className="absolute -left-2 -top-2 -rotate-6 border-2 border-jet bg-lime px-1.5 py-px font-display text-[11px] font-extrabold leading-tight text-black shadow-[2px_2px_0_0_#0a0a0a]">
-        {number}
-      </span>
-    </span>
-  );
-}
+import { Vinyl } from "@/components/ui/vinyl";
 
 function Equalizer() {
   return (
@@ -82,11 +56,7 @@ export function LatestChapters({ chapters }: { chapters: Chapter[] }) {
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-black dark:bg-lime" />
                       NOW PLAYING
                     </span>
-                  ) : (
-                    <span className="text-[10px] font-bold leading-none tracking-widest text-ink/50">
-                      TRACK {ch.chapter_number}
-                    </span>
-                  )}
+                  ) : null}
                   <span className="font-display text-lg font-extrabold leading-tight">
                     Chapter {ch.chapter_number}
                   </span>

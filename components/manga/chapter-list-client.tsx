@@ -92,10 +92,25 @@ export function ChapterListClient({
 
       <div className="space-y-3">
         {paginated.map((c) => (
-          <div key={c.id} className="sticker sticker-press flex items-stretch">
+          <div
+            key={c.id}
+            style={{ "--stub": "5.25rem" } as React.CSSProperties}
+            className="sticker sticker-press group relative flex items-stretch overflow-hidden sm:[--stub:6rem]"
+          >
+            {/* sobekan tiket: dua lekukan di garis perforasi */}
+            <span
+              aria-hidden="true"
+              className="absolute -top-3 left-[calc(var(--stub)-0.8rem)] z-10 h-6 w-6 rounded-full border-[3px] border-ink bg-background"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-3 left-[calc(var(--stub)-0.8rem)] z-10 h-6 w-6 rounded-full border-[3px] border-ink bg-background"
+            />
+
             <Link href={`/chapter/${c.chapter_number}`} className="flex min-w-0 flex-1 items-stretch">
-              <span className="grid min-w-[4.5rem] place-items-center border-r-[3px] border-ink bg-block px-3 font-display text-2xl font-extrabold text-blocktext">
-                {c.chapter_number}
+              <span className="flex w-[var(--stub)] shrink-0 flex-col items-center justify-center gap-0.5 border-r-[3px] border-dashed border-blocktext bg-block text-blocktext transition-colors group-hover:bg-lime group-hover:text-black">
+                <span className="text-[8px] font-bold leading-none tracking-[0.25em] opacity-70">CH.</span>
+                <span className="font-display text-2xl font-extrabold leading-none">{c.chapter_number}</span>
               </span>
               <span className="min-w-0 flex-1 px-4 py-3">
                 <span className="block font-display text-lg font-bold leading-tight">Chapter {c.chapter_number}</span>
@@ -111,7 +126,7 @@ export function ChapterListClient({
               </span>
               <button
                 onClick={() => shareChapter(c.id, c.chapter_number)}
-                className="grid h-8 w-8 place-items-center border-2 border-ink transition hover:bg-block hover:text-blocktext"
+                className="relative z-20 grid h-8 w-8 place-items-center border-2 border-ink transition hover:bg-block hover:text-blocktext"
                 title="Bagikan (salin link)"
                 aria-label={`Salin link chapter ${c.chapter_number}`}
               >

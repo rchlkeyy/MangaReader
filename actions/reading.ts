@@ -103,3 +103,68 @@ export async function recordChapterView(chapterId: string) {
     p_ip_hash: ipHash,
   });
 }
+
+/**
+ * Dipanggil saat pengunjung yang punya bookmark/riwayat di browser akhirnya login:
+ * datanya dipindahkan ke akun. Aman dipanggil berulang (duplikat diabaikan).
+ */
+export async function importLocalLibrary(input: {
+  bookmarks: { chapterId: string; createdAt: number }[];
+  history: { mangaId: string; chapterId: string; progress: number; lastReadAt: number }[];
+}) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false as const };
+
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const toIso = (ms: unknown) => {
+    const t = typeof ms === "number" && Number.isFinite(ms) ? Math.min(ms, Date.now()) : Date.now();
+    return new Date(t).toISOString();
+  };
+
+  const bookmarks = (Array.isArray(input?.bookmarks) ? input.bookmarks : [])
+    .filter((b) => typeof b?.chapterId === "string" && UUID.test(b.chapterId))
+    .slice(0, 200);
+  const history = (Array.isArray(input?.history) ? input.history : [])
+    .filter((h) => typeof h?.mangaId === "string" && UUID.test(h.mangaId) && typeof h?.chapterId === "string" && UUID.test(h.chapterId))
+    .slice(0, 30);
+
+  // bookmark: hanya chapter yang masih ada, duplikat dilewati
+  if (bookmarks.length) {
+    const ids = [...new Set(bookmarks.map((b) => b.chapterId))];
+    const { data: valid } = await supabase.from("chapters").select("id").in("id", ids);
+    const validIds = new Set((valid ?? []).map((c: { id: string }) => c.id));
+    const rows = bookmarks
+      .filter((b) => validIds.has(b.chapterId))
+      .map((b) => ({ user_id: user.id, chapter_id: b.chapterId, created_at: toIso(b.createdAt) }));
+    if (rows.length) {
+      await supabase.from("bookmarks").upsert(rows, { onConflict: "user_id,chapter_id", ignoreDuplicates: true });
+    }
+  }
+
+  // riwayat: hanya menimpa kalau data di browser lebih baru daripada yang sudah ada di akun
+  for (const h of history) {
+    const { data: existing } = await supabase
+      .from("history")
+      .select("last_read_at")
+      .eq("user_id", user.id)
+      .eq("manga_id", h.mangaId)
+      .maybeSingle();
+    const localTime = typeof h.lastReadAt === "number" ? h.lastReadAt : 0;
+    if (existing && new Date(existing.last_read_at).getTime() >= localTime) continue;
+    await supabase.from("history").upsert(
+      {
+        user_id: user.id,
+        manga_id: h.mangaId,
+        chapter_id: h.chapterId,
+        scroll_position: Math.min(1, Math.max(0, Number(h.progress) || 0)),
+        last_read_at: toIso(localTime),
+      },
+      { onConflict: "user_id,manga_id" }
+    );
+  }
+
+  revalidatePath("/bookmarks");
+  revalidatePath("/history");
+  return { ok: true as const };
+}

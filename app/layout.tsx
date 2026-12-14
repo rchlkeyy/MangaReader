@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { LibrarySync } from "@/components/library/library-sync";
 import { createClient } from "@/lib/supabase/server";
 
 const display = Bricolage_Grotesque({
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen font-sans antialiased">
         <Navbar />
+        <LibrarySync />
         <main className="min-h-screen">{children}</main>
         <Footer />
       </body>
