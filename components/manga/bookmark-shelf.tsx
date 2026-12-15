@@ -25,7 +25,7 @@ export function BookmarkShelf({ items }: { items: BookmarkItem[] }) {
   if (items.length === 0) {
     return (
       <p className="sticker p-5 text-sm font-semibold">
-        Rak kasetnya masih kosong. Buka halaman baca chapter dan klik ikon bookmark di kontrol atas, nanti
+        Belum ada bookmark. Buka halaman baca chapter dan klik ikon bookmark di kontrol atas, nanti
         chapternya masuk ke sini.
       </p>
     );

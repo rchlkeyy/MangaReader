@@ -22,9 +22,9 @@ export function GuestHistory() {
   return (
     <PageShell
       title="Riwayat"
-      subtitle="Terakhir diputar. Lanjutkan dari bagian yang kamu tinggalkan."
+      subtitle="Riwayat bacamu. Lanjutkan dari bagian yang kamu tinggalkan."
       count={items.length}
-      countLabel="DIPUTAR"
+      countLabel="DIBACA"
       seed={17}
     >
       <GuestNotice what="riwayat baca" redirect="/history" />

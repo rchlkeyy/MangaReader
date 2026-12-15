@@ -231,6 +231,48 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------
+   Tiket konser (daftar chapter)
+   Dua lapis bertopeng: lapis luar = garis tebal, lapis dalam = isi tiket.
+   Lekukan di garis perforasi benar-benar bolong (latar terlihat tembus), bayangan mengikuti bentuknya.
+------------------------------------------------------------------ */
+.ticket {
+  --stub: 5.25rem;
+  --r: 0.55rem;
+  filter: drop-shadow(4px 4px 0 rgb(var(--ink)));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+@media (min-width: 640px) {
+  .ticket { --stub: 6rem; }
+}
+.ticket:hover {
+  transform: translate(-2px, -2px) rotate(-0.25deg);
+  filter: drop-shadow(6px 6px 0 rgb(var(--ink)));
+}
+.ticket:active {
+  transform: translate(3px, 3px);
+  filter: drop-shadow(1px 1px 0 rgb(var(--ink)));
+}
+.ticket-shape {
+  padding: 3px; /* = tebal garis tepi; padding (bukan margin anak) supaya tidak runtuh ke luar */
+  background: rgb(var(--ink));
+  -webkit-mask:
+    radial-gradient(circle var(--r) at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--r) at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--r) at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--r) at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket-face {
+  background: rgb(var(--paper));
+  -webkit-mask:
+    radial-gradient(circle calc(var(--r) + 3px) at calc(var(--stub) - 3px) -3px, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle calc(var(--r) + 3px) at calc(var(--stub) - 3px) calc(100% + 3px), #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle calc(var(--r) + 3px) at calc(var(--stub) - 3px) -3px, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle calc(var(--r) + 3px) at calc(var(--stub) - 3px) calc(100% + 3px), #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

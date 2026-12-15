@@ -25,7 +25,7 @@ export default async function HistoryPage() {
   }));
 
   return (
-    <PageShell title="Riwayat" subtitle="Terakhir diputar. Lanjutkan dari bagian yang kamu tinggalkan." count={items.length} countLabel="DIPUTAR" seed={17}>
+    <PageShell title="Riwayat" subtitle="Riwayat bacamu. Lanjutkan dari bagian yang kamu tinggalkan." count={items.length} countLabel="DIBACA" seed={17}>
       <HistoryList items={items} />
     </PageShell>
   );

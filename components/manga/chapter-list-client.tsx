@@ -30,6 +30,7 @@ export function ChapterListClient({
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("desc");
+  const latestId = initialChapters.reduce<Chapter | null>((m, c) => (!m || c.chapter_number > m.chapter_number ? c : m), null)?.id;
   const [page, setPage] = useState(initialPage);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -92,46 +93,57 @@ export function ChapterListClient({
 
       <div className="space-y-3">
         {paginated.map((c) => (
-          <div
-            key={c.id}
-            style={{ "--stub": "5.25rem" } as React.CSSProperties}
-            className="sticker sticker-press group relative flex items-stretch overflow-hidden sm:[--stub:6rem]"
-          >
-            {/* sobekan tiket: dua lekukan di garis perforasi */}
-            <span
-              aria-hidden="true"
-              className="absolute -top-3 left-[calc(var(--stub)-0.8rem)] z-10 h-6 w-6 rounded-full border-[3px] border-ink bg-background"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-3 left-[calc(var(--stub)-0.8rem)] z-10 h-6 w-6 rounded-full border-[3px] border-ink bg-background"
-            />
+          <div key={c.id} className="ticket group">
+            <div className="ticket-shape">
+              <div className="ticket-face flex items-stretch">
+                <Link href={`/chapter/${c.chapter_number}`} className="flex min-w-0 flex-1 items-stretch">
+                  {/* sobekan: nomor chapter */}
+                  <span className="flex w-[calc(var(--stub)-3px)] shrink-0 flex-col items-center justify-center gap-1 border-r-2 border-dashed border-blocktext/70 bg-block py-3 text-blocktext transition-colors group-hover:bg-lime group-hover:text-black group-hover:border-black/60">
+                    <span className="text-[8px] font-bold leading-none tracking-[0.3em] opacity-70">CH</span>
+                    <span className="font-display text-2xl font-extrabold leading-none sm:text-[1.7rem]">
+                      {c.chapter_number}
+                    </span>
+                  </span>
 
-            <Link href={`/chapter/${c.chapter_number}`} className="flex min-w-0 flex-1 items-stretch">
-              <span className="flex w-[var(--stub)] shrink-0 flex-col items-center justify-center gap-0.5 border-r-[3px] border-dashed border-blocktext bg-block text-blocktext transition-colors group-hover:bg-lime group-hover:text-black">
-                <span className="text-[8px] font-bold leading-none tracking-[0.25em] opacity-70">CH.</span>
-                <span className="font-display text-2xl font-extrabold leading-none">{c.chapter_number}</span>
-              </span>
-              <span className="min-w-0 flex-1 px-4 py-3">
-                <span className="block font-display text-lg font-bold leading-tight">Chapter {c.chapter_number}</span>
-                {c.title && <span className="block truncate text-sm font-medium text-ink/70">{c.title}</span>}
-              </span>
-            </Link>
-            <div className="flex items-center gap-3 pr-4 text-xs font-bold">
-              <span className="flex items-center gap-1" title="Suka">
-                <Heart size={13} /> {c.like_count ?? 0}
-              </span>
-              <span className="hidden items-center gap-1 xs:flex" title="Dibaca">
-                <Eye size={13} /> {c.views}
-              </span>
-              <button
-                onClick={() => shareChapter(c.id, c.chapter_number)}
-                className="relative z-20 grid h-8 w-8 place-items-center border-2 border-ink transition hover:bg-block hover:text-blocktext"
-                title="Bagikan (salin link)"
-                aria-label={`Salin link chapter ${c.chapter_number}`}
-              >
-                {copiedId === c.id ? <Check size={14} /> : <Share2 size={14} />}
-              </button>
+                  {/* badan tiket */}
+                  <span className="min-w-0 flex-1 px-4 py-3">
+                    <span className="mb-0.5 flex items-center gap-2 text-[9px] font-bold leading-none tracking-[0.25em] text-ink/45">
+                      ADMIT ONE
+                      {c.id === latestId && (
+                        <span className="-rotate-3 border-2 border-jet bg-lime px-1.5 py-0.5 text-[9px] font-extrabold leading-none tracking-wider text-black">
+                          BARU
+                        </span>
+                      )}
+                    </span>
+                    <span className="block font-display text-lg font-extrabold leading-tight">
+                      Chapter {c.chapter_number}
+                    </span>
+                    {c.title && <span className="block truncate text-sm font-medium text-ink/70">{c.title}</span>}
+                  </span>
+                </Link>
+
+                {/* bagian kanan: statistik + barcode + tombol bagikan */}
+                <div className="flex shrink-0 items-center gap-3 pr-3 text-xs font-bold sm:pr-4">
+                  <span className="flex items-center gap-1" title="Suka">
+                    <Heart size={13} /> {c.like_count ?? 0}
+                  </span>
+                  <span className="hidden items-center gap-1 xs:flex" title="Dibaca">
+                    <Eye size={13} /> {c.views}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="hidden h-9 w-9 shrink-0 opacity-80 md:block [background:repeating-linear-gradient(90deg,rgb(var(--ink))_0_2px,transparent_2px_4px,rgb(var(--ink))_4px_5px,transparent_5px_8px,rgb(var(--ink))_8px_11px,transparent_11px_12px)]"
+                  />
+                  <button
+                    onClick={() => shareChapter(c.id, c.chapter_number)}
+                    className="grid h-8 w-8 place-items-center border-2 border-ink transition hover:bg-block hover:text-blocktext"
+                    title="Bagikan (salin link)"
+                    aria-label={`Salin link chapter ${c.chapter_number}`}
+                  >
+                    {copiedId === c.id ? <Check size={14} /> : <Share2 size={14} />}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         ))}

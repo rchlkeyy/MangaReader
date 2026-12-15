@@ -27,9 +27,9 @@ export default async function BookmarksPage() {
   return (
     <PageShell
       title="Bookmark"
-      subtitle="Kaset favoritmu, siap diputar lagi kapan saja."
+      subtitle="Chapter yang kamu simpan, siap dibaca lagi kapan saja."
       count={items.length}
-      countLabel="KASET"
+      countLabel="BOOKMARK"
       seed={13}
     >
       <BookmarkShelf items={items} />

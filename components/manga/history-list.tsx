@@ -33,7 +33,7 @@ function Waveform({ progress }: { progress: number }) {
 
 export function HistoryList({ items }: { items: HistoryItem[] }) {
   if (items.length === 0) {
-    return <p className="sticker p-5 text-sm font-semibold">Belum ada riwayat baca. Yuk putar chapter pertamamu!</p>;
+    return <p className="sticker p-5 text-sm font-semibold">Belum ada riwayat baca. Yuk mulai baca chapter pertamamu!</p>;
   }
 
   return (
