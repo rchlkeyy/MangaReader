@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: {
       default: SITE_NAME,
-      template: `%s | ${SITE_NAME}`,
+      template: "%s",
     },
     description: "Baca manga favoritmu dengan pengalaman membaca terbaik.",
     manifest: "/manifest.json",

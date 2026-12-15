@@ -98,7 +98,7 @@ export function ChapterListClient({
               <div className="ticket-face flex items-stretch">
                 <Link href={`/chapter/${c.chapter_number}`} className="flex min-w-0 flex-1 items-stretch">
                   {/* sobekan: nomor chapter */}
-                  <span className="flex w-[calc(var(--stub)-3px)] shrink-0 flex-col items-center justify-center gap-1 border-r-2 border-dashed border-blocktext/70 bg-block py-3 text-blocktext transition-colors group-hover:bg-lime group-hover:text-black group-hover:border-black/60">
+                  <span className="flex w-[calc(var(--stub)-3px)] shrink-0 flex-col items-center justify-center gap-1 border-r-2 border-dashed border-blocktext/70 bg-block py-3 text-blocktext transition-colors group-hover:bg-lime group-hover:text-black group-hover:border-black/60 dark:group-hover:bg-white">
                     <span className="text-[8px] font-bold leading-none tracking-[0.3em] opacity-70">CH</span>
                     <span className="font-display text-2xl font-extrabold leading-none sm:text-[1.7rem]">
                       {c.chapter_number}
@@ -107,16 +107,13 @@ export function ChapterListClient({
 
                   {/* badan tiket */}
                   <span className="min-w-0 flex-1 px-4 py-3">
-                    <span className="mb-0.5 flex items-center gap-2 text-[9px] font-bold leading-none tracking-[0.25em] text-ink/45">
-                      ADMIT ONE
+                    <span className="flex items-center gap-2 font-display text-lg font-extrabold leading-tight">
+                      Chapter {c.chapter_number}
                       {c.id === latestId && (
-                        <span className="-rotate-3 border-2 border-jet bg-lime px-1.5 py-0.5 text-[9px] font-extrabold leading-none tracking-wider text-black">
+                        <span className="-rotate-3 border-2 border-jet bg-lime px-1.5 py-0.5 font-sans text-[9px] font-extrabold leading-none tracking-wider text-black">
                           BARU
                         </span>
                       )}
-                    </span>
-                    <span className="block font-display text-lg font-extrabold leading-tight">
-                      Chapter {c.chapter_number}
                     </span>
                     {c.title && <span className="block truncate text-sm font-medium text-ink/70">{c.title}</span>}
                   </span>
