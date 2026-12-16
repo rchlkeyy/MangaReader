@@ -41,7 +41,8 @@ export function ChapterListClient({
       return c.title?.toLowerCase().includes(q) || c.chapter_number.toString().includes(q);
     });
     list = [...list].sort((a, b) => {
-      if (sort === "popular") return (b.like_count ?? 0) - (a.like_count ?? 0);
+      // terpopuler = paling banyak dibaca (views); kalau sama, chapter yang lebih baru di atas
+      if (sort === "popular") return (b.views ?? 0) - (a.views ?? 0) || b.chapter_number - a.chapter_number;
       return sort === "asc" ? a.chapter_number - b.chapter_number : b.chapter_number - a.chapter_number;
     });
     return list;
