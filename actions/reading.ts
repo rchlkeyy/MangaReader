@@ -53,7 +53,7 @@ export async function saveReadingProgress(mangaId: string, chapterId: string, sc
       user_id: user.id,
       manga_id: mangaId,
       chapter_id: chapterId,
-      scroll_position: scrollPosition,
+      scroll_position: Math.min(1, Math.max(0, Number(scrollPosition) || 0)),
       last_read_at: new Date().toISOString(),
     },
     { onConflict: "user_id,manga_id" }

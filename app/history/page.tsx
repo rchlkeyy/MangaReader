@@ -20,7 +20,7 @@ export default async function HistoryPage() {
     id: h.id as string,
     chapterNumber: h.chapter.chapter_number as number,
     mangaTitle: h.manga.title as string,
-    progress: Number(h.scroll_position) || 0,
+    progress: Math.min(1, Math.max(0, Number(h.scroll_position) || 0)),
     timeAgo: formatDistanceToNow(new Date(h.last_read_at), { addSuffix: true, locale: idLocale }),
   }));
 

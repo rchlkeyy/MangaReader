@@ -47,7 +47,7 @@ export function useReader(params: {
         progress: Math.min(1, Math.max(0, pct)),
       });
     } else if (p.guest === false) {
-      saveReadingProgress(p.mangaId, p.chapterId, pct);
+      saveReadingProgress(p.mangaId, p.chapterId, Math.min(1, Math.max(0, pct)));
     }
   }, []);
 
@@ -77,7 +77,8 @@ export function useReader(params: {
     let trailing: ReturnType<typeof setTimeout> | undefined;
     const currentPct = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      return scrollable > 0 ? window.scrollY / scrollable : 0;
+      // dibatasi 0..1: tinggi halaman bisa berubah setelah gambar dimuat sehingga scrollY sempat melebihi batas
+      return scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
     };
     const onScroll = () => {
       touched = true;
