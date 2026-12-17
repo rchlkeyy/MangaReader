@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ArrowUpDown, Eye, Share2, Check, Heart } from "lucide-react";
 import type { Chapter } from "@/types/database";
@@ -30,7 +30,20 @@ export function ChapterListClient({
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("desc");
-  const latestId = initialChapters.reduce<Chapter | null>((m, c) => (!m || c.chapter_number > m.chapter_number ? c : m), null)?.id;
+  // "BARU" = diupload dalam 24 jam terakhir. Dihitung di browser setelah halaman tampil (bukan di server)
+  // supaya halaman yang tersimpan di cache tidak menampilkan label yang sudah kedaluwarsa.
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const isNew = (c: Chapter) => {
+    if (now === null) return false;
+    const uploaded = Date.parse(c.released_at ?? c.created_at);
+    const age = now - uploaded;
+    return Number.isFinite(age) && age > -5 * 60_000 && age < 24 * 60 * 60_000;
+  };
   const [page, setPage] = useState(initialPage);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -110,7 +123,7 @@ export function ChapterListClient({
                   <span className="min-w-0 flex-1 px-4 py-3">
                     <span className="flex items-center gap-2 font-display text-lg font-extrabold leading-tight">
                       Chapter {c.chapter_number}
-                      {c.id === latestId && (
+                      {isNew(c) && (
                         <span className="-rotate-3 border-2 border-jet bg-lime px-1.5 py-0.5 font-sans text-[9px] font-extrabold leading-none tracking-wider text-black">
                           BARU
                         </span>
